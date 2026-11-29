@@ -1,20 +1,55 @@
 import { testTime } from './support/time.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, appendFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { decideDailyRelease } from 'pm-ops/daily-release';
 import { verify } from 'pm-ops/attestation';
 import { fixture } from './helpers.ts';
-import { npmEnvironment } from '../scripts/environment.ts';
+import { gitEnvironment, npmEnvironment } from '../scripts/environment.ts';
 
-test('CI health accepts a plain tracker but rejects corrupt native history',async t=>{
-  const {root,pmRoot,id}=await fixture(t);const script=resolve('scripts/tracker-health.ts');
-  const env={...Object.fromEntries(Object.entries(npmEnvironment(process.env)).filter(([key])=>!/^PM_/i.test(key))),PM_PATH:pmRoot,PM_AUTHOR:'fixture',HOME:root,GIT_CEILING_DIRECTORIES:root};
-  const accepted=spawnSync(process.execPath,[script],{cwd:root,env,encoding:'utf8',timeout:testTime(30000)});assert.equal(accepted.status,0,accepted.stdout+accepted.stderr);assert.equal(JSON.parse(accepted.stdout).ok,true);
-  appendFileSync(join(pmRoot,'history',`${id}.jsonl`),'not-json\n');
-  const refused=spawnSync(process.execPath,[script],{cwd:root,env,encoding:'utf8',timeout:testTime(30000)});assert.equal(refused.status,1,refused.stderr);const result=JSON.parse(refused.stdout);assert.equal(result.ok,false);assert.match(result.failed_because.join(','),/history/,JSON.stringify(result.failed_because));
+test('CI health accepts plain and Git trackers but rejects corrupt or drifted native history', async t => {
+  const { root, pmRoot, id } = await fixture(t);
+  const env = {
+    ...Object.fromEntries(Object.entries(gitEnvironment(npmEnvironment(process.env))).filter(([key]) => !/^PM_/i.test(key))),
+    PM_PATH: pmRoot, PM_AUTHOR: 'fixture', PM_TELEMETRY_DISABLED: '1', PM_SENTRY_DISABLED: '1',
+    HOME: root, GIT_CEILING_DIRECTORIES: root, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1',
+  };
+  const options = { cwd: root, env, encoding: 'utf8' as const, timeout: testTime(30000) };
+  const script = resolve('scripts/tracker-health.ts');
+  /** Assert both the process exit code and the native verdict for this fixture. */
+  function checkHealth(failure?: RegExp) {
+    const run = spawnSync(process.execPath, [script], options);
+    assert.equal(run.status, failure ? 1 : 0, run.stdout + run.stderr);
+    const result = JSON.parse(run.stdout) as { ok: boolean; failed_because: string[] };
+    assert.equal(result.ok, !failure);
+    if (failure) assert.match(result.failed_because.join(','), failure, run.stdout);
+  }
+
+  const history = join(pmRoot, 'history', `${id}.jsonl`);
+  const original = readFileSync(history, 'utf8');
+  await t.test('plain tracker', () => {
+    checkHealth();
+    appendFileSync(history, 'not-json\n');
+    checkHealth(/history/);
+  });
+
+  writeFileSync(history, original);
+  const git = spawnSync('git', ['init', '--template='], options);
+  assert.equal(git.status, 0, git.stderr);
+  await t.test('Git checkout without merge setup', () => checkHealth());
+  await t.test('malformed history in Git', () => {
+    appendFileSync(history, 'not-json\n');
+    checkHealth(/history/);
+  });
+  await t.test('item content drifted from intact history in Git', () => {
+    writeFileSync(history, original);
+    const item = join(pmRoot, 'glossary', `${id}.toon`);
+    const content = readFileSync(item, 'utf8');
+    writeFileSync(item, content.replace(/^title:.*$/m, 'title: Unrecorded edit'));
+    checkHealth(/history_drift_hash_mismatch/);
+  });
   assert.match(readFileSync('.github/workflows/ci.yml','utf8'),/run: npm run tracker:health/);
 });
 

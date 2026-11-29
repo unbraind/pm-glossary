@@ -11,6 +11,7 @@ interface Step {
   uses?: string;
   if?: string;
   run?: string;
+  'continue-on-error'?: boolean | string;
   with?: Record<string, unknown>;
 }
 interface Workflow {
@@ -77,6 +78,23 @@ test('PR detector routes nested executable docs and tracker extensions to code',
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(result.stdout.trim().split('\n'), paths.map(() => expected));
   }
+});
+
+test('docs and tracker PRs use the shared strict health gate and retain their package checks', () => {
+  const { steps } = workflow('ci.yml').jobs.test;
+  const health = steps.find(step => step.run === 'npm run tracker:health');
+  const docs = steps.find(step => step.name === 'Documentation and tracker gates');
+  assert.ok(health && docs);
+  assert.ok(steps.indexOf(health) < steps.indexOf(docs));
+  assert.equal(health.if, undefined);
+  assert.equal(health['continue-on-error'] ?? false, false);
+  assert.equal(docs.if, "steps.changes.outputs.code != 'true'");
+  assert.equal(docs['continue-on-error'] ?? false, false);
+  assert.deepEqual(docs.run?.trim().split('\n'), [
+    'npm run changelog:check',
+    'npm run pack:dry-run',
+    'node --test test/review.test.ts test/identity.test.ts test/build.test.ts test/real-data.test.ts',
+  ]);
 });
 
 test('required CodeQL check remains unfiltered on pushes and pull requests', () => {

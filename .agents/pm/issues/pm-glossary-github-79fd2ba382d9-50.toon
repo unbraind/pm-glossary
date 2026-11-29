@@ -1,0 +1,34 @@
+id: pm-glossary-github-79fd2ba382d9-50
+title: Documentation-only CI re-requires optional Git merge setup after tracker health passes
+description: "GH issue #50: https://github.com/unbraind/pm-glossary/issues/50 · author @unbraind · created 2026-11-28T12:28:02Z · updated 2026-11-28T12:28:24Z"
+type: Issue
+status: open
+priority: 2
+tags[2]: "gh:unbraind/pm-glossary#50","github_author:unbraind"
+created_at: "2026-11-28T12:28:02Z"
+updated_at: "2026-11-29T11:48:58.122Z"
+author: pm-github
+comments[3]{created_at,author,text}:
+  "2026-11-29T11:24:38.034Z",codex-agent,"Reproduced on the exact tracker-only PR #47 head in an isolated Git checkout using the repository pin. The shared health wrapper exits 0. The raw docs command exits 1 with merge_driver_configuration_missing:5 and merge_fence_missing:1. The Node 22 and 26 jobs failed at that step. Remove the duplicate command, correct the CI tier table, and test the workflow contract plus valid and damaged native history."
+  "2026-11-29T11:33:26.835Z",codex-agent,"The repaired workflow ran unchanged against the original PR #47 tracker checkout with isolated Git settings. Shared health and identity passed, the changelog was current, the package contained 51 allowlisted files, and the four targeted suites passed 21/21. The old workflow fails the new regression. In a disposable copy all 11 independent changes failed as expected: restoring raw health, making shared health code-only, continuing on health errors, removing changelog or pack, dropping each of four test files, requiring optional Git integration, and forcing a successful health exit. The last mutation broke both malformed-history and intact-history/item-drift cases. Restoring the files passed 12/12 workflow tests including subtests."
+  "2026-11-29T11:48:52.349Z",codex-agent,"Local gates passed: typecheck, lint, identity/private-path checks, and all ten native health checks. The pinned linked runner passed both commands: 33/33 focused tests with zero skips, plus the referenced repository revert suite with 68 expected failures and 116/116 restored tests. The npm and Bun tracker:health scripts also passed on the isolated checkout. Coverage and full release gates are delegated to the existing CI workflows."
+files[3]{path,scope}:
+  .github/workflows/ci.yml,project
+  test/ci-template.test.ts,project
+  test/workflow.test.ts,project
+tests[2]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  npm run build && node --test --test-concurrency=2 test/ci-template.test.ts test/workflow.test.ts test/build.test.ts test/identity.test.ts test/review.test.ts test/real-data.test.ts,project,600,codex-agent,"2026-11-29T11:28:58.891Z",local_mutation,fix/docs-only-ci-skips-merge-setup
+  "npm run test:revert",project,2400,codex-agent,"2026-11-29T11:29:10.768Z",local_mutation,fix/docs-only-ci-skips-merge-setup
+docs[1]{path,scope}:
+  docs/ci-tiers.md,project
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-11-28T12:28:02Z"
+github_link_only: false
+github_number: 50
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-11-28T12:28:24Z"
+github_url: "https://github.com/unbraind/pm-glossary/issues/50"
+body: "On [PR #47](https://github.com/unbraind/pm-glossary/pull/47), both Node 22 and 26 fail at **Documentation and tracker gates**, after **Strict tracker health** passes. The [Node 26 job](https://github.com/unbraind/pm-glossary/actions/runs/46141107935/job/140967904489) reports `merge_driver_configuration_missing:5` and `merge_fence_missing:1`.\n\nThe workflow and health wrapper are identical on PR head `7ee41f3128e75d206801db991438d0fd1f037d65` and main `424138f4d3ed04497ada5ffd2bfee937a9957668`. [The wrapper](https://github.com/unbraind/pm-glossary/blob/424138f4d3ed04497ada5ffd2bfee937a9957668/scripts/tracker-health.ts) explicitly sets `requireMergeDrivers: false`. [The workflow](https://github.com/unbraind/pm-glossary/blob/424138f4d3ed04497ada5ffd2bfee937a9957668/.github/workflows/ci.yml) then runs raw `pm health --strict-exit` again on the documentation-only path, using the CLI defaults.\n\nOn a fresh isolated Git copy of the exact PR tree (Node 24.22.3, locked dependencies installed without lifecycle scripts), the wrapper exited 0, raw health exited 1 with the same two reasons, and all three workflow tests passed. The hosted jobs independently confirm the failure with normal `npm ci`. This is a CI gate mismatch, not evidence of corrupt tracker history.\n\n**Acceptance:** A documentation/tracker-only PR with valid history passes in a fresh checkout without optional merge drivers or a merge fence; malformed or drifted native history still fails; keep the changelog, package, and targeted tests in the documentation path. Reuse the existing wrapper or explicitly align equivalent health options instead of suppressing all strict failures."

@@ -9,7 +9,6 @@ PR #17 remains open for the owner. No repository variable is changed here.
 | --- | --- | --- | --- | --- |
 | npm ci | yes | yes | yes | yes |
 | Authoritative tracker health, identity/private-path policy | yes | yes | yes | npm + Bun |
-| Strict CLI pm health | — | — | yes | covered by authoritative SDK health |
 | Changelog consistency | — | gate | yes | npm + Bun |
 | Public package file inventory | — | gate | yes | npm + Bun |
 | Documentation/privacy, identity, tracker-linked build and Markdown corpus suites | suite | suite | yes | npm + Bun |
@@ -29,6 +28,9 @@ Coverage thresholds and source inventories are unchanged. The finite privacy
 adversarial corpus keeps twelve iterations and scales its 500ms CPU harness
 budget, retaining the start-anchor mutation proof on slow hardware. Scaled child watchdogs validate positive finite factors
 before spawning and round to integer milliseconds; product budgets stay literal.
+
+All PRs run `tracker:health`. It fails on malformed or drifted native history
+and permits a checkout without Git merge drivers or a merge fence.
 
 The cheap path includes `review.test.ts`, which reads README, ARCHITECTURE and
 docs/real-data.md, the identity tests/gate and actual package file inventory. It also runs

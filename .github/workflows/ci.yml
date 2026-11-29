@@ -67,7 +67,6 @@ jobs:
       - name: Documentation and tracker gates
         if: steps.changes.outputs.code != 'true'
         run: |
-          ./node_modules/.bin/pm health --strict-exit
           npm run changelog:check
           npm run pack:dry-run
           node --test test/review.test.ts test/identity.test.ts test/build.test.ts test/real-data.test.ts
