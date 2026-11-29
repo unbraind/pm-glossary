@@ -81,7 +81,8 @@ test('PR detector routes nested executable docs and tracker extensions to code',
 });
 
 test('docs and tracker PRs use the shared strict health gate and retain their package checks', () => {
-  const { steps } = workflow('ci.yml').jobs.test;
+  const { jobs } = workflow('ci.yml');
+  const { steps } = jobs.test;
   const health = steps.find(step => step.run === 'npm run tracker:health');
   const docs = steps.find(step => step.name === 'Documentation and tracker gates');
   assert.ok(health && docs);
@@ -90,6 +91,13 @@ test('docs and tracker PRs use the shared strict health gate and retain their pa
   assert.equal(health['continue-on-error'] ?? false, false);
   assert.equal(docs.if, "steps.changes.outputs.code != 'true'");
   assert.equal(docs['continue-on-error'] ?? false, false);
+  // A separate docs or shared step can impose the same Git requirement.
+  const codeOnly = /^steps\.changes\.outputs\.code == 'true'(?: && matrix\.node-version == \d+)?$/u;
+  for (const step of Object.values(jobs).flatMap(job => job.steps ?? [])) {
+    if (codeOnly.test(step.if ?? '')) continue;
+    const script = step.run?.replace(/\\\r?\n/gu, ' ') ?? '';
+    assert.doesNotMatch(script, /\bpm\s+(?:--[\w-]+\s+)*health\b[^\n;&|]*\s--strict-exit\b/u, step.name ?? 'Documentation CI');
+  }
   assert.deepEqual(docs.run?.trim().split('\n'), [
     'npm run changelog:check',
     'npm run pack:dry-run',

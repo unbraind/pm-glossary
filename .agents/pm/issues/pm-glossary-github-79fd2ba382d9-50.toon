@@ -6,12 +6,15 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-glossary#50","github_author:unbraind"
 created_at: "2026-11-28T12:28:02Z"
-updated_at: "2026-11-29T11:48:58.122Z"
+updated_at: "2026-11-29T12:06:40.976Z"
 author: pm-github
-comments[3]{created_at,author,text}:
+comments[6]{created_at,author,text}:
   "2026-11-29T11:24:38.034Z",codex-agent,"Reproduced on the exact tracker-only PR #47 head in an isolated Git checkout using the repository pin. The shared health wrapper exits 0. The raw docs command exits 1 with merge_driver_configuration_missing:5 and merge_fence_missing:1. The Node 22 and 26 jobs failed at that step. Remove the duplicate command, correct the CI tier table, and test the workflow contract plus valid and damaged native history."
   "2026-11-29T11:33:26.835Z",codex-agent,"The repaired workflow ran unchanged against the original PR #47 tracker checkout with isolated Git settings. Shared health and identity passed, the changelog was current, the package contained 51 allowlisted files, and the four targeted suites passed 21/21. The old workflow fails the new regression. In a disposable copy all 11 independent changes failed as expected: restoring raw health, making shared health code-only, continuing on health errors, removing changelog or pack, dropping each of four test files, requiring optional Git integration, and forcing a successful health exit. The last mutation broke both malformed-history and intact-history/item-drift cases. Restoring the files passed 12/12 workflow tests including subtests."
   "2026-11-29T11:48:52.349Z",codex-agent,"Local gates passed: typecheck, lint, identity/private-path checks, and all ten native health checks. The pinned linked runner passed both commands: 33/33 focused tests with zero skips, plus the referenced repository revert suite with 68 expected failures and 116/116 restored tests. The npm and Bun tracker:health scripts also passed on the isolated checkout. Coverage and full release gates are delegated to the existing CI workflows."
+  "2026-11-29T11:55:26.594Z",codex-agent,"First head f58cab3 passed Node 22, Node 26, and CodeQL. A separate unconditional workflow step can still reintroduce the same raw strict-health command without the original docs-block assertion catching it. Checking that regression in a disposable copy before refining the test."
+  "2026-11-29T11:57:57.669Z",codex-agent,"Additional behavioral proof for the separate-step case: the first-head regression passed with the raw command moved into its own unconditional step. The revised regression refused that fixture and three other docs-reachable placements (a docs-only step, a matrix-only step, and a second PR job). The code-only control passed. Restoring the workflow passed 5/5 template tests."
+  "2026-11-29T12:06:38.429Z",codex-agent,"The revised workflow test passed standalone and in the six-file linked command (33/33, zero skipped). Typecheck and lint passed, including the isolated clean-checkout typecheck after correcting the assertion diagnostic for unnamed steps. The linked revert suite again produced 68 expected failures and 116/116 restored tests. PR checks: https://github.com/unbraind/pm-glossary/pull/51/checks"
 files[3]{path,scope}:
   .github/workflows/ci.yml,project
   test/ci-template.test.ts,project
