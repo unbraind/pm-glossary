@@ -4,13 +4,19 @@
 
 ### Dependencies
 
-- Bump @types/node
+- Bump @types/node from 26.6.6 to 26.6.11 in the dependencies group ([#53](https://github.com/unbraind/pm-glossary/pull/53))
 
 ## 2026.11.29 - 2026-11-29
 
-No changes.
+### Fixed
+
+- Documentation-only CI re-requires optional Git merge setup after tracker health passes ([pm-glossary-github-79fd2ba382d9-50](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-github-79fd2ba382d9-50.toon))
 
 ## 2026.11.26 - 2026-11-26
+
+### Closed
+
+- Closed: Unmet spec criteria: exact use-site bindings and freshness evidence ([pm-glossary-github-79fd2ba382d9-40](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-github-79fd2ba382d9-40.toon))
 
 ### Dependencies
 
