@@ -1,0 +1,11 @@
+id: pm-glossary-ib7u
+title: Direct directory SDK writes refuse extension-registered glossary fields
+description: ""
+type: Issue
+status: open
+priority: 2
+tags[2]: directory-host,sdk
+created_at: "2026-12-02T15:32:31.867Z"
+updated_at: "2026-12-02T15:32:31.867Z"
+author: codex-agent
+body: "Reproduced with pm-cli 2026.11.28 in a non-Git project with pm-glossary installed and glossary_state supplied by the extension schema. Create an owner and add a sense through PmClient.run, then add a second sense with the direct defineSense(createDirectoryHost(...), input) API using the current revision. The direct write returns invalid_argument_value (exit 2). The native command write succeeds on the same project. Inspect createDirectoryHost and persistedSchemaPort so extension-registered and persisted custom fields both use their native mutation route. Preserve existing replay and CAS guarantees."

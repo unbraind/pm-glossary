@@ -41,11 +41,8 @@ export async function runCommand(command: string, ctx: CommandHandlerContext): P
     const policy = (await ctx.sdk.readSettingsSection('glossary', { validate: value => validateSettings(value, requestedBudget !== undefined) })).value;
     const host: Host = { client: persisted ? persistedSchemaPort(ctx.sdk.client) : ctx.sdk.client, fitOutputEnvelope: ctx.sdk.fitOutputEnvelope, capabilities: { native_item_cas: true, create_if_absent: true, provider: 'directory-host' }, normalizeId: async id => normalizeItemId(id, (await readSettings(ctx.pm_root)).id_prefix) };
     const flags = ctx.options;
-    const foreignProjection = ctx.global.outputInclude !== undefined || ctx.global.outputLimit !== undefined || ctx.global.outputSession !== undefined || ctx.global.outputRowContract !== undefined;
-    insist(!foreignProjection, 'invalid_input', 'Generic projections cannot omit glossary witnesses', 'Use --scope, --limit, --budget and the returned --cursor');
     const budget = requestedBudget === 'unbounded' ? 8192 : requestedBudget !== undefined ? integer(requestedBudget, 1600) : integer(policy?.output_budget, 1600);
     insist(requestedBudget !== undefined || budget <= 8192, 'invalid_input', 'Stored output budget exceeds the 8192 token ceiling');
-    insist(command === 'packet' || (flags.cursor === undefined && ctx.global.outputCursor === undefined), 'invalid_input', 'Continuation cursors apply only to glossary packet');
     const scope = flags.scope === undefined ? undefined : scalar(flags.scope);
     const id = await host.normalizeId!(command === 'create' ? scalar(flags.id) : scalar(ctx.args[0])); let data: GlossaryData;
     if (['create', 'define', 'alias', 'bind'].includes(command)) {
@@ -60,12 +57,12 @@ export async function runCommand(command: string, ctx: CommandHandlerContext): P
       else data = await bindUseSite(host, parse(bindUseSiteInputSchema, { ...raw, id, op, revision }));
     } else if (command === 'resolve') data = await resolveTerm(host, { id, term: scalar(flags.term), scope_key: scalar(scope), language: flags.language === undefined ? undefined : scalar(flags.language) });
     else if (command === 'check') data = await checkGlossary(host, { id, scope_key: scope, binding_id: flags.binding === undefined ? undefined : scalar(flags.binding) });
-    else { insist(command === 'packet', 'invalid_input', 'Unknown glossary command'); data = await glossaryPacket(host, { id, scope_key: scalar(scope), language: flags.language === undefined ? undefined : scalar(flags.language), limit: integer(flags.limit, 20), cursor: flags.cursor === undefined ? ctx.global.outputCursor : scalar(flags.cursor) }); }
+    else { insist(command === 'packet', 'invalid_input', 'Unknown glossary command'); data = await glossaryPacket(host, { id, scope_key: scalar(scope), language: flags.language === undefined ? undefined : scalar(flags.language), limit: integer(flags.limit, 20), cursor: flags.cursor === undefined ? undefined : scalar(flags.cursor) }); }
     return fitEnvelope(host, envelope(data, scope ?? null), budget);
   } catch (error) {
     const failure = refusal(error);
     // Refusals use the same host-pinned fitter as success envelopes, so both carry identical fit metadata.
-    return fitRefusal({ fitOutputEnvelope: ctx.sdk?.fitOutputEnvelope }, failure, 1600);
+    return fitRefusal({ fitOutputEnvelope: ctx.sdk?.fitOutputEnvelope }, failure, 1600, command === 'packet');
   }
 }
 /** Register contributions only; activation never writes schema, settings or records. */
@@ -73,17 +70,17 @@ export function register(api: ExtensionApi): void {
   api.registerItemTypes([{ name: 'Glossary', folder: 'glossary', description: 'Explicit scoped domain meanings' }]);
   api.registerItemFields([{ name: 'glossary_state', type: 'object', optional: true }]);
   const definitions = [
-    ['create', [], ['id', 'input', 'op', 'budget'], 'Create one explicitly named lexicon', 'pm glossary create --id lexicon --op create-1 --input -'],
-    ['define', ['id'], ['input', 'op', 'revision', 'budget'], 'Define or revise a pinned sense', 'pm glossary define lexicon --revision <hash> --op sense-1 --input -'],
-    ['alias', ['id'], ['input', 'op', 'revision', 'budget'], 'Add a direct scoped alias', 'pm glossary alias lexicon --revision <hash> --op alias-1 --input -'],
-    ['bind', ['id'], ['input', 'op', 'revision', 'budget'], 'Bind an exact UTF-8 use site to a reviewed sense', 'pm glossary bind lexicon --revision <hash> --op bind-1 --input -'],
-    ['resolve', ['id'], ['term', 'scope', 'language', 'budget'], 'Resolve exactly or explicitly abstain', 'pm glossary resolve lexicon --term gate --scope release'],
-    ['check', ['id'], ['scope', 'binding', 'budget'], 'Diagnose consistency and optionally verify a binding source', 'pm glossary check lexicon --binding use-1'],
-    ['packet', ['id'], ['scope', 'language', 'limit', 'cursor', 'budget'], 'Read a revision-bound bounded glossary page', 'pm glossary packet lexicon --scope release --limit 10'],
+    ['create', [], ['id', 'input', 'op', 'budget'], 'Create one explicitly named lexicon', 'pm glossary create --id lexicon --op create-1 --input -', undefined],
+    ['define', ['id'], ['input', 'op', 'revision', 'budget'], 'Define or revise a pinned sense', 'pm glossary define lexicon --revision <hash> --op sense-1 --input -', undefined],
+    ['alias', ['id'], ['input', 'op', 'revision', 'budget'], 'Add a direct scoped alias', 'pm glossary alias lexicon --revision <hash> --op alias-1 --input -', undefined],
+    ['bind', ['id'], ['input', 'op', 'revision', 'budget'], 'Bind an exact UTF-8 use site to a reviewed sense', 'pm glossary bind lexicon --revision <hash> --op bind-1 --input -', undefined],
+    ['resolve', ['id'], ['term', 'scope', 'language', 'budget'], 'Resolve exactly or explicitly abstain', 'pm glossary resolve lexicon --term gate --scope release', { row_keys: [] }],
+    ['check', ['id'], ['scope', 'binding', 'budget'], 'Diagnose consistency and optionally verify a binding source', 'pm glossary check lexicon --binding use-1', { row_keys: [] }],
+    ['packet', ['id'], ['scope', 'language', 'limit', 'cursor', 'budget'], 'Read a revision-bound bounded glossary page', 'pm glossary packet lexicon --scope release --limit 10', { row_keys: ['data.rows'] }],
   ] as const;
   for (const format of ['json', 'toon'] as const) api.registerRenderer(format, ctx => wire(ctx.result, format).trimEnd(), { commands: definitions.map(([name]) => `glossary ${name}`) });
-  for (const [name, args, names, description, example] of definitions) {
+  for (const [name, args, names, description, example, readOutput] of definitions) {
     const flags: FlagDefinition[] = names.map(flag => ({ long: `--${flag}`, value_type: 'string', value_name: flag, description: `${flag}; ${example}` }));
-    api.registerCommand(defineCommand({ name: `glossary ${name}`, description, intent: 'Context management for explicit terminology; definitions are data', arguments: args.map(arg => ({ name: arg, required: true, description: 'Authorized glossary owner ID' })), flags, examples: [example], run: ctx => runCommand(name, ctx) }));
+    api.registerCommand(defineCommand({ name: `glossary ${name}`, ...(readOutput && { read_output: readOutput }), description, intent: 'Context management for explicit terminology; definitions are data', arguments: args.map(arg => ({ name: arg, required: true, description: 'Authorized glossary owner ID' })), flags, examples: [example], run: ctx => runCommand(name, ctx) }));
   }
 }
