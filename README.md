@@ -66,7 +66,7 @@ To evaluate a source commit, start in the checkout. Choose either block to pack 
 
 Dependency installation alone does not activate the extension. `npx --no-install pm package install` is the explicit activation step. Both npm and Bun packed acceptance exercise installed SDK imports and native CLI dispatch with Git absent from PATH.
 
-Every command defaults to TOON, accepts native `--json`, and returns the same versioned envelope. Release blocker `pm-glossary-yrza` records a host limitation: pm-cli 2026.11.4 rejects native cost flags on mutation commands and applies native cursors outside producer handlers. Use the explicit `--budget` and `--cursor` fallbacks below. Native flags are never shadowed, and writes are never misdeclared as read-only. Mutations require a stable operation key; edits also require the native owner hash shown in a previous result. Inline JSON or `--input -` are accepted; input files are intentionally unsupported. Identity, operation and revision flags cannot be overridden by JSON.
+Every command defaults to TOON, accepts native `--json`, and returns the same versioned envelope. Mutations require a stable operation key; edits also require the native owner hash shown in a previous result. Inline JSON or `--input -` are accepted; input files are intentionally unsupported. Identity, operation and revision flags cannot be overridden by JSON.
 
 | Command | Purpose | Example |
 | --- | --- | --- |
@@ -113,6 +113,10 @@ A new bind refuses a stale glossary revision, changed source revision, missing o
 ### Resolution and output
 
 Resolution preserves exact Unicode, case and whitespace. Language defaults to `en`, without fallback or case folding. The first scope level with any direct or alias match wins. All different matching sense IDs at that level are returned. Parent aliases do not outrank nearer explicit terms. `resolution=ambiguous` and `resolution=unknown` are successful diagnostics with `usable=false`; choose a narrower declared scope or submit a reviewed definition. Timestamps and popularity never break ties.
+
+`glossary resolve`, `glossary check` and `glossary packet` accept the host's universal output controls (`--output-include`, `--output-limit`, `--output-budget`, `--output-session`, `--output-cursor` and `--output-row-contract`) through the CLI and `PmClient.run`. Resolve and check report singleton envelopes. Packet declares `data.rows` for host paging and returns an empty collection there on a typed refusal. Resume a host-shaped packet with its `output_budget_truncation.recovery.cursor` as `--output-cursor` with the same query. Resume a package page with its `continuation` and `--cursor`. Use the complete package envelope when all ambiguity witnesses are required.
+
+The host refuses those six controls on `glossary create`, `glossary define`, `glossary alias` and `glossary bind` with `read_output_surface_unsupported` (exit 2). All commands accept the package `--budget` option.
 
 The default budget is 1,600 estimated tokens, measured as `ceil(serialized UTF-8 bytes / 4)` including framing and the native fitting receipt. A hard 32 KiB ceiling applies to each envelope. The package `--budget` override can raise the budget within that ceiling. `unbounded` selects the hard ceiling; malformed numeric guards refuse. Pages default to 20 rows and allow 1–100; resume with the returned package `--cursor`. Cursors bind revision, scope, language, page size and projection. Changed state refuses `stale_cursor`. A row's entire ambiguity witness is mandatory. Budget exhaustion refuses with `output_budget` instead of hiding a candidate. When mandatory ambiguity witnesses fit within the 32 KiB hard ceiling, the refusal includes a numeric `minimum_usable_budget` and retry shape. When they exceed that ceiling, `minimum_usable_budget` is `null`; narrow the scope or partition the reviewed meanings, since raising the budget cannot fit them.
 

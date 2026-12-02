@@ -23,8 +23,9 @@ export const glossaryPacketSchema = z.strictObject({ owner_id: z.string(), revis
 export const glossaryDataSchema = z.union([glossaryMutationReceiptSchema, termResolutionSchema.extend({ owner_id: z.string(), revision: z.string() }), glossaryCheckSchema, glossaryPacketSchema]);
 /** Redacted typed refusal output. */
 export const glossaryRefusalSchema = z.strictObject({ code: z.string(), message: z.string(), remedy: z.string(), retryable: z.boolean(), details: z.record(z.string(), z.unknown()) });
+const packetRefusalDataSchema = z.strictObject({ rows: z.tuple([]) });
 /** Versioned portable output envelope before native serialized-fitting metadata. */
-export const glossaryOutputSchema = z.strictObject({ schema_version: z.literal(1), ok: z.boolean(), exit_code: z.number().int().min(1).max(255).optional(), data: glossaryDataSchema.optional(), refusal: glossaryRefusalSchema.optional(), owner_id: z.string().nullable(), revision: z.string().nullable(), operation_id: z.string().nullable(), replayed: z.boolean(), scope: z.string().nullable(), completeness: z.literal('selected_owner'), returned: z.number().int(), omitted: z.number().int(), source_revisions: z.array(z.strictObject({ item_id: z.string(), item_hash: z.string() })), warnings: z.array(z.string()), continuation: z.string().nullable() }).refine(value => value.ok ? value.data !== undefined && value.refusal === undefined : value.data === undefined && value.refusal !== undefined);
+export const glossaryOutputSchema = z.strictObject({ schema_version: z.literal(1), ok: z.boolean(), exit_code: z.number().int().min(1).max(255).optional(), data: z.union([glossaryDataSchema, packetRefusalDataSchema]).optional(), refusal: glossaryRefusalSchema.optional(), owner_id: z.string().nullable(), revision: z.string().nullable(), operation_id: z.string().nullable(), replayed: z.boolean(), scope: z.string().nullable(), completeness: z.literal('selected_owner'), returned: z.number().int(), omitted: z.number().int(), source_revisions: z.array(z.strictObject({ item_id: z.string(), item_hash: z.string() })), warnings: z.array(z.string()), continuation: z.string().nullable() }).refine(value => value.ok ? value.data !== undefined && 'owner_id' in value.data && value.refusal === undefined : (value.data === undefined || !('owner_id' in value.data)) && value.refusal !== undefined);
 /** Shared SDK data union. */
 export type GlossaryData = z.infer<typeof glossaryDataSchema>;
 /** Typed versioned native output envelope. */
@@ -87,8 +88,10 @@ function usableBudget(measure: (budget: number) => unknown, initial: number): nu
 }
 
 /** Fit refusals with explicit omission receipts when native diagnostics exceed the transport budget. */
-export function fitRefusal(host: Pick<Host, 'fitOutputEnvelope'>, error: GlossaryRefusal, budget = 1600) {
+export function fitRefusal(host: Pick<Host, 'fitOutputEnvelope'>, error: GlossaryRefusal, budget = 1600, packet = false) {
   const original = refusalEnvelope(error, exitCode(error.code, error.nativeExit));
+  // The host validates declared rows even on a typed packet refusal.
+  if (packet) original.data = { rows: [] };
   try { return fitEnvelope(host, original, budget); }
   catch (failure) {
     if (!(failure instanceof GlossaryRefusal) || failure.code !== 'output_budget') throw failure;

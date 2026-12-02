@@ -82,6 +82,17 @@ test('npm and Bun setup each initialize before activating in fresh consumers',()
 });
 
 
+test('glossary docs name the universal read controls and producer cursor',()=>{
+  for (const path of ['README.md','ARCHITECTURE.md']) {
+    const doc=readFileSync(path,'utf8');
+    assert.match(doc,/`glossary resolve`[^\n]*`glossary check`[^\n]*`glossary packet`/);
+    assert.match(doc,/`glossary create`[^\n]*`glossary define`[^\n]*`glossary alias`[^\n]*`glossary bind`[^\n]*`read_output_surface_unsupported`/);
+    assert.match(doc,/`--cursor`/);
+  }
+  const readme=readFileSync('README.md','utf8');
+  for (const control of ['include','limit','budget','session','cursor','row-contract']) assert.ok(readme.includes(`--output-${control}`));
+});
+
 test('README glossary examples use the installed local CLI',()=>{
   const readme=readFileSync('README.md','utf8');
   const examples=[...readme.matchAll(/`([^`\n]*\bpm glossary [^`\n]+)`/g)].map(match=>match[1]);

@@ -51,11 +51,14 @@ test('one packed artifact works with npm, bun, npx, bunx and native SDK without 
       assert.deepEqual(evidence.data.binding_evidence,{binding,status:'current',observed_item_hash:source.item_hash});
       assert.match(run(['glossary','check','packed-lexicon','--binding','first-use']),/status: "?current"?/);
       const checked=JSON.parse(run(['glossary','check','packed-lexicon','--json']));assert.equal(checked.ok,true,JSON.stringify(checked));assert.equal(checked.data.findings.length,0);
-      const projection=JSON.parse(run(['glossary','resolve','packed-lexicon','--term','gate','--scope','root','--output-include','data','--json'],undefined,2));assert.match(projection.detail,/not a read surface/);
+      const projection=JSON.parse(run(['glossary','resolve','packed-lexicon','--term','gate','--scope','root','--output-include','data','--json']));assert.equal(projection.data.candidates[0].sense_id,'gate');assert.equal(projection.warnings,undefined);
       const page=JSON.parse(run(['glossary','packet','packed-lexicon','--scope','root','--limit','1','--budget','1600','--json']));assert.ok(page.continuation);
-      for(const [flag,value] of [['--output-budget','1600'],['--output-limit','1'],['--output-cursor',page.continuation]]){
-        const refused=JSON.parse(run(['glossary','packet','packed-lexicon','--scope','root','--json',flag,value],undefined,2));assert.match(refused.detail,/not a read surface/);
-      }
+      const budgeted=JSON.parse(run(['glossary','packet','packed-lexicon','--scope','root','--json','--output-budget','1600']));
+      assert.equal(budgeted.data.rows.length,2);
+      const bounded=JSON.parse(run(['glossary','packet','packed-lexicon','--scope','root','--json','--output-limit','1']));
+      assert.equal(bounded.data.rows.length,1);
+      const wrongCursor=JSON.parse(run(['glossary','packet','packed-lexicon','--scope','root','--json','--output-cursor',page.continuation],undefined,2));
+      assert.match(wrongCursor.detail,/continuation/i);
       const next=JSON.parse(run(['glossary','packet','packed-lexicon','--scope','root','--limit','1','--cursor',page.continuation,'--json']));assert.equal(next.data.rows.length,1);
       assert.equal(JSON.parse(run(['glossary','resolve','packed-lexicon','--term','gate','--scope','root','--budget','1','--json'],undefined,2)).refusal.code,'output_budget');const serialized=run(['glossary','resolve','packed-lexicon','--term','gate','--scope','root','--json']);const resolution=JSON.parse(serialized);assert.ok(Buffer.byteLength(serialized)<=resolution.output_fit.output_bytes);assert.ok(Math.ceil(Buffer.byteLength(serialized)/4)<=resolution.output_fit.token_budget);assert.equal(resolution.data.candidates[0].sense_id,'gate');assert.equal(resolution.data.candidates[0].definition,'Reviewed condition.');assert.equal(resolution.data.usable,true);
       assert.match(run(['glossary','resolve','packed-lexicon','--term','gate','--scope','root']),/resolved/);
@@ -72,6 +75,69 @@ assert.equal((await bindUseSite(host,${JSON.stringify(bindingRequest)})).replaye
 assert.deepEqual((await checkGlossary(host,{id:'packed-lexicon',binding_id:'first-use'})).binding_evidence,${JSON.stringify(evidence.data.binding_evidence)});
 console.log('SDK OK');\n`);
       assert.match(execute(manager==='npm'?'node':'bun',['sdk.mjs'],cwd,safe),/SDK OK/);
+
+      const pinned=JSON.parse(readFileSync('package.json','utf8')).devDependencies['@unbrained/pm-cli'];
+      const hostPin=`@unbrained/pm-cli@${pinned}`;
+      execute(manager,manager==='npm'?['install','--ignore-scripts','--no-audit','--no-fund',hostPin]:['add','--ignore-scripts',hostPin],cwd,env);
+      const resolveArgs=['glossary','resolve','packed-lexicon','--term','gate','--scope','root','--json'];
+      const projected=JSON.parse(run([...resolveArgs,'--output-include','data','--output-budget','1600']));
+      assert.equal(projected.data.candidates[0].sense_id,'gate');
+      assert.equal(projected.warnings,undefined);
+      const inspected=JSON.parse(run(['glossary','check','packed-lexicon','--json','--output-row-contract']));
+      assert.deepEqual(inspected.row_contract.row_keys,[]);
+      const packetArgs=['glossary','packet','packed-lexicon','--scope','root','--json','--output-limit','1'];
+      const first=JSON.parse(run([...packetArgs,'--output-row-contract']));
+      assert.deepEqual(first.row_contract.row_keys,['data.rows']);
+      assert.deepEqual(first.data.rows.map((row:{term:string})=>row.term),['door']);
+      const session={version:1,id:'packed',token_budget:4000,spent_tokens:0,seen_item_ids:[]};
+      const sessionRead=JSON.parse(run([...packetArgs,'--output-session',JSON.stringify(session)]));
+      assert.equal(sessionRead.read_session.next_state.id,'packed');
+      const invalid=JSON.parse(run(['glossary','packet','packed-lexicon','--scope','absent','--json'],undefined,2));
+      assert.equal(invalid.refusal.code,'invalid_scope');
+      assert.deepEqual(invalid.data.rows,[]);
+
+      writeFileSync(join(cwd,'host-sdk.mjs'),`import assert from 'node:assert/strict';
+import {PmClient} from '@unbrained/pm-cli/sdk/core';
+const pmRoot=process.env.PM_PATH;
+const client=new PmClient({pmRoot,author:'consumer'});
+const id='packed-lexicon';
+const args=[id];
+let {revision}=await client.run('glossary check',{args});
+for (let index=0; index<6; index++) {
+  const identity='row-'+index;
+  const input=JSON.stringify({sense:{sense_id:identity,term:identity,scope_key:'root',language:'en',definition:'Reviewed definition. '.repeat(40)}});
+  const defined=await client.run('glossary define',{args,options:{input,revision,op:identity}});
+  assert.equal(defined.ok,true,JSON.stringify(defined));
+  ({revision}=defined);
+}
+const packet=await client.run('glossary packet',{args,options:{scope:'root',budget:'unbounded',outputLimit:1,outputRowContract:true}});
+assert.deepEqual(packet.row_contract.row_keys,['data.rows']);
+assert.deepEqual(packet.data.rows.map(row=>row.term),['door']);
+const options={scope:'root',budget:'unbounded',outputBudget:800};
+const first=await client.run('glossary packet',{args,options});
+const cursor=first.output_budget_truncation.recovery.cursor;
+assert.ok(first.data.rows.length>0&&first.data.rows.length<8);
+const next=await client.run('glossary packet',{args,options:{...options,outputCursor:cursor}});
+assert.ok(next.data.rows.length>0);
+const terms=['door','gate','row-0','row-1','row-2','row-3','row-4','row-5'];
+assert.deepEqual(first.data.rows.map(row=>row.term),terms.slice(0,first.data.rows.length));
+assert.deepEqual(next.data.rows.map(row=>row.term),terms.slice(first.data.rows.length,first.data.rows.length+next.data.rows.length));
+const resolution=await client.run('glossary resolve',{args,options:{scope:'root',term:'gate',outputBudget:'unbounded',outputInclude:'data'}});
+assert.equal(resolution.data.candidates[0].sense_id,'gate');
+assert.equal((await client.run('glossary check',{args,options:{outputBudget:'unbounded'}})).ok,true);
+await assert.rejects(client.run('glossary create',{options:{outputBudget:'unbounded'}}),{code:'read_output_surface_unsupported',exitCode:2});
+console.log('Host SDK OK');
+`);
+      assert.match(execute(manager==='npm'?'node':'bun',['host-sdk.mjs'],cwd,safe),/Host SDK OK/);
+      const costArgs=['glossary','packet','packed-lexicon','--scope','root','--budget','unbounded','--output-budget','800','--json'];
+      const costPage=JSON.parse(run(costArgs));
+      const hostCursor=costPage.output_budget_truncation.recovery.cursor;
+      assert.ok(costPage.data.rows.length>0&&costPage.data.rows.length<8);
+      const costNext=JSON.parse(run([...costArgs,'--output-cursor',hostCursor]));
+      const terms=['door','gate','row-0','row-1','row-2','row-3','row-4','row-5'];
+      assert.deepEqual(costPage.data.rows.map((row:{term:string})=>row.term),terms.slice(0,costPage.data.rows.length));
+      assert.ok(costNext.data.rows.length>0);
+      assert.deepEqual(costNext.data.rows.map((row:{term:string})=>row.term),terms.slice(costPage.data.rows.length,costPage.data.rows.length+costNext.data.rows.length));
     }
     assert.equal(createHash('sha256').update(readFileSync(archive)).digest('hex'),digest);
     writeFileSync('packed-receipt.local.json',JSON.stringify({sha256:digest,files:packed[0].files.map(file=>file.path),journeys:2,commands:['npm','bun','npx','bunx'],git_in_path:false},null,2));

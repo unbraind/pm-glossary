@@ -26,13 +26,26 @@ test('native extension harness executes every command, contracts and scoped rend
   assert.deepEqual(JSON.parse(String(jsonText.rendered)),decodeToon(String(toonText.rendered)));assert.ok(json);assert.ok(toon);
   assert.equal((await run('resolve',['corpus-cli'],{term:'gate',scope:'root',budget:'1600'}) as {ok:boolean}).ok,true);
   assert.equal((await run('resolve',['corpus-cli'],{term:'gate',scope:'root'},{outputBudget:'unbounded'}) as {ok:boolean}).ok,true);
-  const paged=await run('packet',['corpus-cli'],{scope:'root',limit:1}) as {continuation:string};assert.ok(paged.continuation);await run('packet',['corpus-cli'],{scope:'root',limit:1},{outputCursor:paged.continuation});await run('packet',['corpus-cli'],{scope:'root',limit:1,cursor:paged.continuation});
+  const paged=await run('packet',['corpus-cli'],{scope:'root',limit:1}) as {continuation:string};assert.ok(paged.continuation);await assert.rejects(run('packet',['corpus-cli'],{scope:'root',limit:1},{outputCursor:paged.continuation}),{code:'read_output_cursor_stale',exitCode:2});await run('packet',['corpus-cli'],{scope:'root',limit:1,cursor:paged.continuation});
   for(const [command,args,options,global,expected] of [
-    ['resolve',[id],{term:'gate'},{},'invalid_input'],['packet',[id],{scope:'root',limit:'1.5'},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'[]'},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'{'},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'"x"'},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'x'.repeat(32769)},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'{"id":"other"}'},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'{}'},{outputBudget:'1'},'output_budget'],['resolve',[id],{term:'gate',scope:'root'},{outputBudget:'broken'},'invalid_input'],['resolve',[id],{term:'gate',scope:'root'},{outputInclude:'data'},'invalid_input'],['resolve',[id],{term:'gate',scope:'root'},{outputCursor:'unusable'},'invalid_input'],
+    ['resolve',[id],{term:'gate'},{},'invalid_input'],['packet',[id],{scope:'root',limit:'1.5'},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'[]'},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'{'},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'"x"'},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'x'.repeat(32769)},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'{"id":"other"}'},{},'invalid_input'],['create',[],{id:'corpus-fail',op:'fail',input:'{}',budget:'1'},{},'output_budget'],
   ] as const)await assert.rejects(run(command,[...args],options,global),{message:expected});
+  await assert.rejects(run('resolve',[id],{term:'gate',scope:'root'},{outputBudget:'broken'}),{exitCode:2});
+  await assert.rejects(run('resolve',[id],{term:'gate',scope:'root'},{outputCursor:'unusable'}),{exitCode:2});
+  const projected=await run('resolve',['corpus-cli'],{term:'gate',scope:'root'},{outputInclude:'data'}) as GlossaryOutput;
+  assert.ok(projected.data && 'candidates' in projected.data);
+  assert.equal((await run('check',['corpus-cli'],{},{outputBudget:'unbounded'}) as GlossaryOutput).ok,true);
+  for(const name of ['create','define','alias','bind']) {
+    for(const global of [{outputBudget:'1'},{outputInclude:'data'},{outputLimit:1},{outputSession:'begin'},{outputCursor:'unusable'},{outputRowContract:true}]) {
+      await assert.rejects(run(name,[],{},global),{code:'read_output_surface_unsupported',exitCode:2});
+    }
+  }
   const options = { term: ['gate'], scope: 'root' };
   await assert.rejects(run('resolve', [id], options), { code: 'extension_flag_value_invalid', exitCode: 2 });
   const sdk = createExtensionCommandSdk(pmRoot, native);
+  const packet = await runCommand('packet', { command: 'glossary packet', args: ['corpus-cli'], options: {scope:'root',limit:'1'}, global:{outputCursor:paged.continuation}, pm_root:pmRoot, sdk }) as GlossaryOutput;
+  assert.ok(packet.data && 'rows' in packet.data);
+  assert.equal(packet.continuation,paged.continuation);
   const direct = await runCommand('resolve', { command: 'glossary resolve', args: [id], options, global: {}, pm_root: pmRoot, sdk }) as GlossaryOutput;
   assert.equal(direct.refusal?.code, 'invalid_input');
   assert.equal(direct.exit_code, 2);
