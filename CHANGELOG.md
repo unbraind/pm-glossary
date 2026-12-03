@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Reconcile Glossary output-budget tests with the PM CLI .27 host contract ([pm-glossary-github-79fd2ba382d9-57](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-github-79fd2ba382d9-57.toon))
+
 ## 2026.12.2 - 2026-12-02
 
 ### Dependencies
