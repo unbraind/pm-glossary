@@ -1,10 +1,17 @@
 # Changelog
 
-## Unreleased
+## 2026.12.3 - 2026-12-03
 
 ### Fixed
 
 - Reconcile Glossary output-budget tests with the PM CLI .27 host contract ([pm-glossary-github-79fd2ba382d9-57](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-github-79fd2ba382d9-57.toon))
+
+### Dependencies
+
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#63](https://github.com/unbraind/pm-glossary/pull/63))
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#62](https://github.com/unbraind/pm-glossary/pull/62))
+- Bump @unbrained/pm-cli ([#64](https://github.com/unbraind/pm-glossary/pull/64))
+- Bump the codeql-action group across 1 directory with 2 updates ([#43](https://github.com/unbraind/pm-glossary/pull/43))
 
 ## 2026.12.2 - 2026-12-02
 
