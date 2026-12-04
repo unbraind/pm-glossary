@@ -6,10 +6,11 @@ status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-glossary#57","github_author:unbraind"
 created_at: "2026-12-01T06:35:23Z"
-updated_at: "2026-12-03T02:10:06.628Z"
+updated_at: "2026-12-04T04:13:28.723Z"
 closed_at: "2026-12-02T18:53:13Z"
 completed_at: "2026-12-02T18:53:13Z"
 author: pm-github
+release: v2026.12.03
 comments[5]{created_at,author,text}:
   "2026-12-02T15:22:26.015Z",codex-agent,"Reproduced both named native tests on the #54 toolchain pins (0 of 2 pass). The host refuses resolve and packet with read_output_surface_unsupported before invocation. Declare resolve, check and packet as reads, keep producer cursors and budget guards, and leave all four writers subject to host refusal."
   "2026-12-02T15:29:54.620Z",codex-agent,"Disposable emitted-code reverts removing each of the three read declarations failed with read_output_surface_unsupported. Adding a read declaration to each of create, define, alias or bind independently failed the typed-refusal assertions. Restoring forwarding of the universal cursor into the producer failed the adapter assertion. Removing the empty packet rows masked its refusal with extension_read_output_invalid. Removing the command inventory independently from README and ARCHITECTURE failed the documentation test. The fixed version retains the producer budget and cursor assertions."
@@ -50,7 +51,7 @@ github_closed_at: "2026-12-02T18:53:13Z"
 github_created_at: "2026-12-01T06:35:23Z"
 github_link_only: false
 github_number: 57
-github_release: ""
+github_release: v2026.12.03
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-12-02T18:53:13Z"
