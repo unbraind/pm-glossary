@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.7 - 2026-12-07
+
+### Dependencies
+
+- Bump the dependencies group with 3 updates ([#70](https://github.com/unbraind/pm-glossary/pull/70))
+
 ## 2026.12.4 - 2026-12-04
 
 ### Dependencies
