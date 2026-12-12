@@ -2,7 +2,9 @@
 
 ## 2026.12.12 - 2026-12-12
 
-No changes.
+### Security
+
+- Clear the moderate glob advisories in the development dependency graph ([pm-glossary-jx54](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-jx54.toon))
 
 ## 2026.12.11 - 2026-12-11
 
