@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Documentation-only CI re-requires optional Git merge setup after tracker health passes ([pm-glossary-github-79fd2ba382d9-50](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-github-79fd2ba382d9-50.toon))
+
+### Other
+
+- Restore the first npm release tag and changelog section ([pm-glossary-first-release-tag-1213](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/chores/pm-glossary-first-release-tag-1213.toon))
+
+### Closed
+
+- Closed: Unmet spec criteria: exact use-site bindings and freshness evidence ([pm-glossary-github-79fd2ba382d9-40](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-github-79fd2ba382d9-40.toon))
+
 ## 2026.12.12 - 2026-12-12
 
 ### Security
