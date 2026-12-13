@@ -60,22 +60,16 @@
 
 ## 2026.11.29 - 2026-11-29
 
-### Fixed
-
-- Documentation-only CI re-requires optional Git merge setup after tracker health passes ([pm-glossary-github-79fd2ba382d9-50](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-github-79fd2ba382d9-50.toon))
+No changes.
 
 ## 2026.11.26 - 2026-11-26
-
-### Closed
-
-- Closed: Unmet spec criteria: exact use-site bindings and freshness evidence ([pm-glossary-github-79fd2ba382d9-40](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-github-79fd2ba382d9-40.toon))
 
 ### Dependencies
 
 - Bump @unbrained/pm-cli from 2026.11.22 to 2026.11.23 in the pm-toolchain group ([#46](https://github.com/unbraind/pm-glossary/pull/46))
 - Bump unbraind/pm-ops/.github/workflows/daily-release.yml from 2026.11.18 to 2026.11.22 ([#44](https://github.com/unbraind/pm-glossary/pull/44))
 
-## 2026.11.23 - 2026-11-24
+## 2026.11.23 - 2026-11-23
 
 ### Other
 
@@ -103,20 +97,15 @@ No changes.
 - Adopt SDK settings-section reads consistently in glossary adapters ([pm-glossary-sdk-settings](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-sdk-settings.toon))
 - Apply Fleet CI v2 quick and arm64 deep tiers ([pm-glossary-ci-v2](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-ci-v2.toon))
 
-### Dependencies
+## 2026.11.5 - 2026-11-05
 
-- Bump pm-changelog ([#27](https://github.com/unbraind/pm-glossary/pull/27))
-- Bump eslint ([#26](https://github.com/unbraind/pm-glossary/pull/26))
-- Bump the pm-toolchain group with 2 updates ([#25](https://github.com/unbraind/pm-glossary/pull/25))
-- Bump the dependencies group with 2 updates ([#22](https://github.com/unbraind/pm-glossary/pull/22))
-- Bump the pm-toolchain group with 2 updates ([#21](https://github.com/unbraind/pm-glossary/pull/21))
-- Bump @unbrained/pm-cli ([#14](https://github.com/unbraind/pm-glossary/pull/14))
-- Bump jscpd ([#15](https://github.com/unbraind/pm-glossary/pull/15))
-- Bump the codeql-action group across 1 directory with 2 updates ([#12](https://github.com/unbraind/pm-glossary/pull/12))
-- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#13](https://github.com/unbraind/pm-glossary/pull/13))
-- Bump pm-changelog from 2026.11.6 to 2026.11.7 in the pm-toolchain group ([#11](https://github.com/unbraind/pm-glossary/pull/11))
-- Bump the pm-toolchain group with 3 updates ([#10](https://github.com/unbraind/pm-glossary/pull/10))
-- Bump the pm-toolchain group with 3 updates ([#8](https://github.com/unbraind/pm-glossary/pull/8))
-- Bump the dependencies group across 1 directory with 2 updates ([#2](https://github.com/unbraind/pm-glossary/pull/2))
-- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#3](https://github.com/unbraind/pm-glossary/pull/3))
-- Bump the codeql-action group across 1 directory with 2 updates ([#4](https://github.com/unbraind/pm-glossary/pull/4))
+### Fixed
+
+- Read the stored budget setting only when no explicit budget is given ([pm-glossary-budget](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-budget.toon))
+- Main CI fails after the first squash merge: the identity gate lacks the maintainer merge author, and the workflow test pins one pm-github SHA ([pm-glossary-nawv](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-nawv.toon))
+
+### Other
+
+- Close delivered items and return idle in-progress items to open (2026-11-14 sweep) ([pm-glossary-sweep-1114](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/chores/pm-glossary-sweep-1114.toon))
+- Adopt SDK settings-section reads consistently in glossary adapters ([pm-glossary-sdk-settings](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-sdk-settings.toon))
+- Apply Fleet CI v2 quick and arm64 deep tiers ([pm-glossary-ci-v2](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-ci-v2.toon))
