@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.14 - 2026-12-14
+
+### Closed
+
+- Closed: Glossary dev lock resolves minimatch below glob’s declared minimum ([pm-glossary-github-79fd2ba382d9-79](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-github-79fd2ba382d9-79.toon))
+
+### Dependencies
+
+- Bump the dependencies group with 2 updates ([#89](https://github.com/unbraind/pm-glossary/pull/89))
+
 ## 2026.12.13 - 2026-12-13
 
 ### Fixed
