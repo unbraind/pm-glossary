@@ -2,25 +2,30 @@ id: pm-glossary-mx01
 title: Keep published dependency updates in the generated changelog
 description: "Published dependency bullets disappear when a changelog entry point regenerates history without --dependency-updates. Every package changelog invocation must pass that flag, and a regression must fail if an entry point drops it."
 type: Chore
-status: in_progress
+status: open
 priority: 2
-tags: []
+tags[1]: "gh:unbraind/pm-changelog#476"
 created_at: "2026-11-24T01:06:48.768Z"
-updated_at: "2026-11-24T01:08:35.120Z"
+updated_at: "2026-12-14T09:49:31.219Z"
 author: codex-agent
 estimated_minutes: 30
 acceptance_criteria: "Every package changelog entry point passes --dependency-updates.; Regeneration keeps the dependency bullets main already published, and a disposable revert of the flag fails the new regression."
-comments[2]{created_at,author,text}:
+comments[5]{created_at,author,text}:
   "2026-11-24T01:07:01.876Z",codex-agent,"Every package changelog script invoked pm-changelog without --dependency-updates. The fix adds the flag to changelog, changelog:full, changelog:check, and release:notes, and a regression that fails if any of those entry points drops it."
   "2026-11-24T01:08:25.069Z",codex-agent,"Regeneration restored 15 published dependency bullets versus main and dropped none. The current release-notes window has no dependency bullets. Removing only the flag from the package scripts in a disposable copy fails the new regression with an assertion on changelog. Typecheck, lint, identity, identity tests, changelog check, and the package changelog tests passed."
-files[3]{path,scope}:
+  "2026-12-14T09:48:32.463Z",codex-agent,"Measured 15 missing published PR-link occurrences against v2026.12.12. 2026.11.19: #27, #26, #25, #22, #21, #14, #15, #12, #13, #11, #10, #8, #2, #3, #4. Pin pm-changelog 2026.12.14 and restore the affected original release sections with declared published overrides."
+  "2026-12-14T09:48:34.582Z",codex-agent,The source tag also contains pm-glossary-github-79fd2ba382d9-40 in 2026.11.26 and pm-glossary-github-79fd2ba382d9-50 in 2026.11.29. Main lost both links. Declare those sections alongside 2026.11.19 and verify each item returns to its shipped release.
+  "2026-12-14T09:49:27.064Z",codex-agent,"Verified 15 restored PR-link occurrences in their original release sections, with every main HTTPS link occurrence preserved in its own section. Generation is byte-identical on repeat. Removing only the overrides reproduces all 15 omissions. The linked changelog and static release checks passed (4 commands)."
+files[4]{path,scope}:
   CHANGELOG.md,project
+  package-lock.json,project
   package.json,project
   test/release-workflow.test.ts,project
-tests[3]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+tests[4]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   node --test --test-concurrency=2 test/release-workflow.test.ts,project,codex-agent,"2026-11-24T01:08:17.477Z",local_mutation,fix/changelog-keep-dependency-updates
   "npm run changelog:check",project,codex-agent,"2026-11-24T01:08:20.255Z",local_mutation,fix/changelog-keep-dependency-updates
   "npm run identity:check",project,codex-agent,"2026-11-24T01:08:23.115Z",local_mutation,fix/changelog-keep-dependency-updates
+  "npm run verify:release-publish-attestation",project,codex-agent,"2026-12-14T09:49:03.872Z",local_mutation,fix/restore-published-sections-1214
 docs[1]{path,scope}:
   CHANGELOG.md,project
 body: ""
