@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Keep published dependency updates in the generated changelog ([pm-glossary-mx01](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/chores/pm-glossary-mx01.toon))
+
 ## 2026.12.14 - 2026-12-14
 
 ### Closed
