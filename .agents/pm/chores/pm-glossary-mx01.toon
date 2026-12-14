@@ -2,14 +2,19 @@ id: pm-glossary-mx01
 title: Keep published dependency updates in the generated changelog
 description: "Published dependency bullets disappear when a changelog entry point regenerates history without --dependency-updates. Every package changelog invocation must pass that flag, and a regression must fail if an entry point drops it."
 type: Chore
-status: open
+status: closed
 priority: 2
 tags[1]: "gh:unbraind/pm-changelog#476"
 created_at: "2026-11-24T01:06:48.768Z"
-updated_at: "2026-12-14T09:49:31.219Z"
+updated_at: "2026-12-14T10:05:33.168Z"
+closed_at: "2026-12-14T10:05:33.155Z"
+completed_at: "2026-12-14T10:05:33.155Z"
 author: codex-agent
 estimated_minutes: 30
 acceptance_criteria: "Every package changelog entry point passes --dependency-updates.; Regeneration keeps the dependency bullets main already published, and a disposable revert of the flag fails the new regression."
+resolution: Implemented and merged in #91 (9bad7c2).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #91 as 9bad7c2; checks successful at head 5b98793: CodeQL, codeql, test (22), test (26)."
 comments[5]{created_at,author,text}:
   "2026-11-24T01:07:01.876Z",codex-agent,"Every package changelog script invoked pm-changelog without --dependency-updates. The fix adds the flag to changelog, changelog:full, changelog:check, and release:notes, and a regression that fails if any of those entry points drops it."
   "2026-11-24T01:08:25.069Z",codex-agent,"Regeneration restored 15 published dependency bullets versus main and dropped none. The current release-notes window has no dependency bullets. Removing only the flag from the package scripts in a disposable copy fails the new regression with an assertion on changelog. Typecheck, lint, identity, identity tests, changelog check, and the package changelog tests passed."
@@ -28,4 +33,5 @@ tests[4]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   "npm run verify:release-publish-attestation",project,codex-agent,"2026-12-14T09:49:03.872Z",local_mutation,fix/restore-published-sections-1214
 docs[1]{path,scope}:
   CHANGELOG.md,project
+close_reason: "Delivered by #91 \"Restore published changelog sections lost in the v2026.12.12 regeneration\" (merged as 9bad7c2). Checks successful at the PR head 5b98793: CodeQL, codeql, test (22), test (26)."
 body: ""
