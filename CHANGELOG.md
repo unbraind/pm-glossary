@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.16 - 2026-12-16
+
+### Dependencies
+
+- Bump the dependencies group with 3 updates ([#95](https://github.com/unbraind/pm-glossary/pull/95))
+- Bump @unbrained/pm-cli ([#94](https://github.com/unbraind/pm-glossary/pull/94))
+
 ## 2026.12.15 - 2026-12-14
 
 ### Other
