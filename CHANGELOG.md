@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.17 - 2026-12-17
+
+### Dependencies
+
+- Bump pm-ops ([#100](https://github.com/unbraind/pm-glossary/pull/100))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#101](https://github.com/unbraind/pm-glossary/pull/101))
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#99](https://github.com/unbraind/pm-glossary/pull/99))
+- Bump the codeql-action group with 2 updates ([#98](https://github.com/unbraind/pm-glossary/pull/98))
+- Bump pm-ops ([#97](https://github.com/unbraind/pm-glossary/pull/97))
+
 ## 2026.12.16 - 2026-12-16
 
 ### Dependencies
