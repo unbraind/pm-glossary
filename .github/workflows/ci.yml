@@ -72,9 +72,13 @@ jobs:
           node --test test/review.test.ts test/identity.test.ts test/build.test.ts test/real-data.test.ts
       - name: Node 22 build and quick tests
         if: steps.changes.outputs.code == 'true' && matrix.node-version == 22
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: npm test
       - name: Quick npm release gate
         if: steps.changes.outputs.code == 'true' && matrix.node-version == 26
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: npm run release:check
       # Packed acceptance already proves real Bun installs and bunx activation.
       - name: Bun package graph smoke
