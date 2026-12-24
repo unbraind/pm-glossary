@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.12.24 - 2026-12-24
 
 ### Fixed
 
@@ -8,6 +8,9 @@
 
 ### Dependencies
 
+- Bump the codeql-action group with 2 updates ([#114](https://github.com/unbraind/pm-glossary/pull/114))
+- Bump the pm-toolchain group with 2 updates ([#113](https://github.com/unbraind/pm-glossary/pull/113))
+- Bump unbraind/pm-github/.github/workflows/pm-github-sync.yml ([#115](https://github.com/unbraind/pm-glossary/pull/115))
 - Bump the dependencies group across 1 directory with 4 updates ([#106](https://github.com/unbraind/pm-glossary/pull/106))
 
 ## 2026.12.23 - 2026-12-23
