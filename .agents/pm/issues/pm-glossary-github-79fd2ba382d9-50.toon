@@ -6,11 +6,11 @@ status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-glossary#50","github_author:unbraind"
 created_at: "2026-11-28T12:28:02Z"
-updated_at: "2026-11-30T13:34:14.722Z"
+updated_at: "2026-12-24T10:34:15.567Z"
 closed_at: "2026-11-29T13:31:16Z"
 completed_at: "2026-11-29T13:31:16Z"
 author: pm-github
-release: v2026.11.29
+release: v2026.12.13
 comments[9]{created_at,author,text}:
   "2026-11-29T11:24:38.034Z",codex-agent,"Reproduced on the exact tracker-only PR #47 head in an isolated Git checkout using the repository pin. The shared health wrapper exits 0. The raw docs command exits 1 with merge_driver_configuration_missing:5 and merge_fence_missing:1. The Node 22 and 26 jobs failed at that step. Remove the duplicate command, correct the CI tier table, and test the workflow contract plus valid and damaged native history."
   "2026-11-29T11:33:26.835Z",codex-agent,"The repaired workflow ran unchanged against the original PR #47 tracker checkout with isolated Git settings. Shared health and identity passed, the changelog was current, the package contained 51 allowlisted files, and the four targeted suites passed 21/21. The old workflow fails the new regression. In a disposable copy all 11 independent changes failed as expected: restoring raw health, making shared health code-only, continuing on health errors, removing changelog or pack, dropping each of four test files, requiring optional Git integration, and forcing a successful health exit. The last mutation broke both malformed-history and intact-history/item-drift cases. Restoring the files passed 12/12 workflow tests including subtests."
@@ -37,7 +37,7 @@ github_closed_at: "2026-11-29T13:31:16Z"
 github_created_at: "2026-11-28T12:28:02Z"
 github_link_only: false
 github_number: 50
-github_release: v2026.11.29
+github_release: v2026.12.13
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-11-29T13:31:16Z"
