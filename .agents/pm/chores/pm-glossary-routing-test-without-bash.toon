@@ -1,0 +1,24 @@
+id: pm-glossary-routing-test-without-bash
+title: Skip the routing test on machines without Bash
+description: The test of the CI path classifier starts Bash. Without Bash it failed with 'null !== 0' and did not name the cause (unbraind/pm-hypothesis#64).
+type: Chore
+status: closed
+priority: 3
+tags[2]: ci,tests
+created_at: "2026-12-25T16:51:43.254Z"
+updated_at: "2026-12-25T16:51:49.789Z"
+deadline: "2026-12-28T00:00:00.000Z"
+closed_at: "2026-12-25T16:51:49.772Z"
+completed_at: "2026-12-25T16:51:49.772Z"
+author: claude-orchestrator
+estimated_minutes: 20
+acceptance_criteria: With an empty PATH the routing test is skipped locally and fails in CI.
+resolution: The test checks for Bash first unless CI is set.
+expected_result: With an empty PATH the routing test is skipped locally and fails in CI.
+actual_result: A test runs both cases with an empty PATH and passes.
+files[1]{path,scope}:
+  test/ci-template.test.ts,project
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  node --test test/ci-template.test.ts,project,300,claude-orchestrator,"2026-12-25T16:51:44.902Z",local_mutation,fix/routing-test-without-bash
+close_reason: "Changed the CI routing test so that it is skipped with a reason on machines without Bash, while CI still requires it."
+body: A local run without Bash now skips the test and says why. CI always runs it and reports the launch failure. A second test runs the first one with an empty PATH in both modes.
