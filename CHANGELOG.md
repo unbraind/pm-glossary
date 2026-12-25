@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.25 - 2026-12-25
+
+### Dependencies
+
+- Bump pm-changelog ([#118](https://github.com/unbraind/pm-glossary/pull/118))
+
 ## 2026.12.24 - 2026-12-24
 
 ### Fixed
