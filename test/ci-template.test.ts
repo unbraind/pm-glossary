@@ -67,7 +67,11 @@ test('deep matrix executes exactly one complete gate per job without cancelling 
   assert.ok(job.steps.some(step => step.run === 'bun --version'));
 });
 
-test('PR detector routes nested executable docs and tracker extensions to code', () => {
+const bashError = spawnSync('bash', ['-c', ':']).error as NodeJS.ErrnoException | undefined;
+/** Without Bash a local run skips the routing test. CI always runs it and reports the launch failure. */
+const needsBash = { skip: !process.env.CI && bashError?.code === 'ENOENT' && 'Requires bash on PATH' };
+
+test('PR detector routes nested executable docs and tracker extensions to code', needsBash, () => {
   const jobs = Object.values(workflow('ci.yml').jobs);
   const detector = jobs.flatMap(job => job.steps).find(step => step.name === 'Detect code changes')?.run ?? '';
   const cases = detector.match(/case "\$path" in[\s\S]*?esac/u)?.[0];
@@ -78,9 +82,21 @@ test('PR detector routes nested executable docs and tracker extensions to code',
   const cheapPaths = ['.agents/pm/item.toon', '.agents/pm/history/item.jsonl', 'README.md', 'docs/guide.md', 'docs/nested/guide.txt', 'LICENSE', 'CHANGELOG.md'];
   for (const [expected, paths] of [['true', codePaths], ['false', cheapPaths]] as const) {
     const result: SpawnSyncReturns<string> = spawnSync('bash', ['-c', `for path do\ncode=false\n${cases}\nprintf '%s\\n' "$code"\ndone`, 'detector', ...paths], { encoding: 'utf8' });
+    assert.ifError(result.error);
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(result.stdout.trim().split('\n'), paths.map(() => expected));
   }
+});
+
+test('a run without Bash skips the routing test locally and fails in CI', () => {
+  const env = { ...process.env, PATH: '', CI: '', NODE_TEST_CONTEXT: undefined };
+  const args = ['--test', '--test-reporter=tap', '--test-name-pattern=^PR detector', 'test/ci-template.test.ts'];
+  const local = spawnSync(process.execPath, args, { env, encoding: 'utf8' });
+  assert.equal(local.status, 0, local.stdout + local.stderr);
+  assert.match(local.stdout, /^ok \d+ - PR detector.* # SKIP Requires bash on PATH$/mu);
+  const ci = spawnSync(process.execPath, args, { env: { ...env, CI: 'true' }, encoding: 'utf8' });
+  assert.equal(ci.status, 1, ci.stdout + ci.stderr);
+  assert.match(ci.stdout, /spawnSync bash ENOENT/u);
 });
 
 const docsCommands = [
