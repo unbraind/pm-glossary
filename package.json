@@ -23,6 +23,7 @@
     "docs/real-data.md"
   ],
   "scripts": {
+    "prepare": "node scripts/prepare-merge-driver.ts",
     "build": "tsc",
     "build:test": "tsc -p tsconfig.test.json",
     "test": "npm run build && npm run build:test && node --test --test-concurrency=2 test/*.test.ts",
