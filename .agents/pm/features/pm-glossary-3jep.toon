@@ -2,14 +2,20 @@ id: pm-glossary-3jep
 title: "Later: exact use-site bindings and freshness adapters"
 description: Deferred by companion first-slice plan. Add authorized byte spans at immutable source revisions and evidence freshness integration.
 type: Feature
-status: open
+status: closed
 priority: 2
 tags[1]: "gh:unbraind/pm-glossary#40"
 created_at: "2026-11-05T10:29:55.150Z"
-updated_at: "2026-11-26T01:59:37.251Z"
+updated_at: "2026-12-28T15:18:29.483Z"
+closed_at: "2026-12-28T15:18:29.467Z"
+completed_at: "2026-11-26T02:14:47.000Z"
 author: codex-agent
 acceptance_criteria: Pinned source spans; explicit stale binding refusals; missing inaccessible changed historical source receipts; concurrent binding conformance
 parent: pm-glossary-gjws
+release: v2026.11.26
+resolution: "Duplicate of pm-glossary-github-79fd2ba382d9-40, which the changelog already lists. Glossary gained immutable source spans with freshness receipts, stale-binding refusals, and verified concurrent writes and replay."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: test/bindings.test.ts:43; test/bindings.test.ts:77; test/bindings.test.ts:167"
 comments[4]{created_at,author,text}:
   "2026-11-26T01:34:07.427Z",codex-agent,"Reusing the Feature explicitly linked from GitHub issue #40 and adding its sync tag. Baseline builds but exposes neither a bind command nor a binding SDK operation, and the persisted contract accepts only an empty bindings array. Plan: native immutable binding evidence and replay, plus an explicit read-only per-binding freshness check through the shared CLI/SDK contract."
   "2026-11-26T01:42:55.967Z",codex-agent,"Design uses existing native owner CAS and idempotency receipts. The admission read selects one authorized source field and its item hash, verifies UTF-8 boundaries and direct SHA-256, and runs again on an eligible CAS retry. Freshness is an explicit point-in-time observation. Deleted and absent current sources report missing, while historical commit replay remains source-independent."
@@ -36,4 +42,6 @@ docs[3]{path,scope}:
   ARCHITECTURE.md,project
   docs/real-data.md,project
   README.md,project
+close_reason: "Duplicate of pm-glossary-github-79fd2ba382d9-40, which the changelog already lists. Glossary gained immutable source spans with freshness receipts, stale-binding refusals, and verified concurrent writes and replay."
+duplicate_of: pm-glossary-github-79fd2ba382d9-40
 body: ""

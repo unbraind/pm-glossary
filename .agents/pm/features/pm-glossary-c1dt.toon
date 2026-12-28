@@ -2,14 +2,20 @@ id: pm-glossary-c1dt
 title: Certify glossary runtime and packed consumers
 description: "Real temp SDK trackers, seeded model, interleavings, process writers, packed no-git journeys and full source gates."
 type: Feature
-status: open
+status: closed
 priority: 2
 tags[1]: "gh:unbraind/pm-glossary#1"
 created_at: "2026-11-05T10:29:53.810Z"
-updated_at: "2026-11-06T21:16:50.143Z"
+updated_at: "2026-12-28T15:18:36.121Z"
+closed_at: "2026-12-28T15:18:36.081Z"
+completed_at: "2026-11-06T03:22:53.000Z"
 author: codex-agent
 acceptance_criteria: 500 seeded sequences; process concurrency; 100 percent four dimensions; npm Bun npx bunx acceptance; real-data receipt
 parent: pm-glossary-gjws
+release: v2026.11.05
+resolution: "Glossary recorded 500 model sequences, process-writer tests, all four coverage scores at 100 percent, packed consumer runs, and public-corpus results."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: ARCHITECTURE.md:31; test/concurrency.test.ts:41; .agents/pm/features/pm-glossary-c1dt.toon"
 comments[51]{created_at,author,text}:
   "2026-11-05T10:52:21.298Z",codex-agent,"Seeded model passed 500 random sequences against SDK read-back. Packed npm and Bun journeys passed with Git absent, including npx bunx native SDK TOON JSON and refused writes. Public scratch tracker-copy measurement read 173 items, defined 38 distinct terms and 44 senses, resolved 42 of 42 scoped probes and abstained on all 10 ambiguous or unknown probes. Three bounded packets retained witnesses: 35580 bytes and 8896 estimated tokens versus 130362 bytes and 32591 tokens of selected source passages, saving 72.71 percent; wall time 17104 ms. Bindings are explicitly deferred by the first-slice plan."
   "2026-11-05T11:26:54.364Z",codex-agent,"Final review tightened JSON submissions to reject inherited, accessor and hidden properties before reading them, and checked same-line independent statement counters with a positive tooling fixture. All 40 tests passed in the previous full run; one valid-contrast branch was missing and now has a regression assertion. The stricter gate correctly refused that 99.55 percent branch result rather than rounding it to approval. A redundant Windows privacy pattern triggered the identity scanner; the shared separator pattern covers that case and its refusal corpus now includes a Windows-shaped example."
@@ -230,4 +236,5 @@ docs[4]:
     scope: project
   - path: README.md
     scope: project
+close_reason: "Glossary recorded 500 model sequences, process-writer tests, all four coverage scores at 100 percent, packed consumer runs, and public-corpus results."
 body: ""
