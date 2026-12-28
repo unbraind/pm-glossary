@@ -74,7 +74,7 @@ const changes=[
   {name:'binding retry skips changed source',file:'dist/src/api.js',pattern:/if \('binding' in input\)\n\s*await requireBindingSource/,replacement:"if ('binding' in input && attempt === 1)\n                await requireBindingSource",test:'test/bindings.test.ts',filter:'binding retries'},
   {name:'binding collection accepts over-capacity writes',file:'dist/src/api.js',pattern:/state\.bindings\.length <= 128 && /,replacement:'',test:'test/bindings.test.ts',filter:'binding native reads'},
   {name:'binding CLI omits shared domain dispatch',file:'dist/src/commands.js',pattern:/await bindUseSite\(host, parse\(bindUseSiteInputSchema, \{ \.\.\.raw, id, op, revision \}\)\)/,replacement:'await addAlias(host, parse(addAliasInputSchema, { ...raw, id, op, revision }))',test:'test/bindings.test.ts',filter:'binding CLI and SDK'},
-  {name:'binding CLI drops the freshness selector',file:'dist/src/commands.js',pattern:/binding_id: flags\.binding === undefined \? undefined : scalar\(flags\.binding\)/,replacement:'binding_id: undefined',test:'test/bindings.test.ts',filter:'binding CLI and SDK'},
+  {name:'binding CLI drops the freshness selector',file:'dist/src/commands.js',pattern:/binding_id: flags\.binding === undefined \? undefined : scalar\(flags\.binding, '--binding'\)/,replacement:'binding_id: undefined',test:'test/bindings.test.ts',filter:'binding CLI and SDK'},
 ];
 for(const change of changes){
   const root=mkdtempSync(join(tmpdir(),'glossary-revert-'));

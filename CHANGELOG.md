@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Explain every option of pm-glossary in its help ([pm-glossary-option-help](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-option-help.toon))
+
 ## 2026.12.28 - 2026-12-28
 
 ### Dependencies
