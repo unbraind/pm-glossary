@@ -2,8 +2,15 @@
 
 ## Unreleased
 
+### Added
+
+- Certify glossary runtime and packed consumers ([pm-glossary-c1dt](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/features/pm-glossary-c1dt.toon)) (recorded late, declared release v2026.11.05)
+- Implement first-slice glossary kernel and native commands ([pm-glossary-tpwk](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/features/pm-glossary-tpwk.toon)) (recorded late, declared release v2026.11.05)
+
 ### Other
 
+- Adopt the released reusable Daily Release caller ([pm-glossary-release-caller-rollout](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-release-caller-rollout.toon)) (recorded late, declared release v2026.11.05)
+- Use the unbrained commit identity ([pm-glossary-identity-unbrained](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/chores/pm-glossary-identity-unbrained.toon)) (recorded late, declared release v2026.11.20)
 - Explain every option of pm-glossary in its help ([pm-glossary-option-help](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-option-help.toon))
 
 ## 2026.12.28 - 2026-12-28

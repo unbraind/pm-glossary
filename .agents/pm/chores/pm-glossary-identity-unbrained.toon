@@ -2,12 +2,18 @@ id: pm-glossary-identity-unbrained
 title: Use the unbrained commit identity
 description: "Apply the 2026-11-19 owner decision to tracked fixtures, documentation, and PM history. Verify identity mapping and package gates."
 type: Chore
-status: open
+status: closed
 priority: 2
 tags: []
 created_at: "2026-11-19T11:33:09.438Z"
-updated_at: "2026-11-19T11:44:26.685Z"
+updated_at: "2026-12-28T15:18:42.509Z"
+closed_at: "2026-12-28T15:18:42.486Z"
+completed_at: "2026-11-19T13:59:34.000Z"
 author: codex-sol
+release: v2026.11.20
+resolution: "Glossary adopted the owner-approved commit name and verified identity mapping, tracker health, and package checks."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: .mailmap:1; .agents/pm/chores/pm-glossary-identity-unbrained.toon"
 comments[2]{created_at,author,text}:
   "2026-11-19T11:33:23.318Z",codex-sol,The owner selected unbrained as the fleet commit name and retained the existing noreply address. Verify package checks and reseal affected PM histories.
   "2026-11-19T11:44:20.973Z",codex-sol,"Local tests, typecheck, tracker health, and changelog checks completed. History redaction verified for 0 items with zero hash mismatches. Historical Git attribution matched per commit after mapping 1 approved-address records to the fleet name."
@@ -18,4 +24,5 @@ tests[3]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
   npm run typecheck,project,600,codex-sol,"2026-11-19T11:42:34.342Z",local_mutation,chore/commit-identity-unbrained
   node --test --test-concurrency=2 test/identity.test.ts,project,600,codex-sol,"2026-11-19T11:43:02.606Z",local_mutation,chore/commit-identity-unbrained
   "npm run identity:check",project,600,codex-sol,"2026-11-19T11:43:39.623Z",local_mutation,chore/commit-identity-unbrained
+close_reason: "Glossary adopted the owner-approved commit name and verified identity mapping, tracker health, and package checks."
 body: ""
