@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Other
+
+- Measure release scripts in the coverage gate ([pm-glossary-release-script-coverage](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-release-script-coverage.toon))
+
 ## 2026.12.29 - 2026-12-29
 
 ### Added
