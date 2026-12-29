@@ -1,0 +1,11 @@
+id: pm-glossary-changelog-redundant-overrides
+title: Review redundant published changelog overrides
+description: "The changelog check passes and reports that the newest published copies for 2026.11.19, 2026.11.26 and 2026.11.29 match v2026.12.12. All three overrides already exist on main. Verify published section parity before removing them."
+type: Chore
+status: open
+priority: 2
+tags[1]: changelog
+created_at: "2026-12-29T21:37:46.922Z"
+updated_at: "2026-12-29T21:37:46.922Z"
+author: codex-agent
+body: ""

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, cpSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { gitEnvironment, npmEnvironment, testEnvironment } from '../scripts/environment.ts';
 
@@ -22,9 +22,18 @@ test('identity policy admits GitHub merge committers while preserving strict aut
     commit(maintainer,maintainer,'unbrained');const base=git(['rev-parse','HEAD']);
     const run=(eventName='',event:unknown={},cwd=root)=>{
       const eventPath=join(root,'event.json');writeFileSync(eventPath,JSON.stringify(event));
-      return spawnSync(process.execPath,['scripts/identity-gate.ts'],{cwd,env:{...env,GITHUB_EVENT_NAME:eventName,GITHUB_EVENT_PATH:eventPath},encoding:'utf8',timeout:testTime(30000)});
+      return spawnSync(process.execPath,[resolve('scripts/identity-gate.ts')],{cwd,env:{...env,GITHUB_EVENT_NAME:eventName,GITHUB_EVENT_PATH:eventPath},encoding:'utf8',timeout:testTime(30000)});
     };
     assert.equal(run().status,0);
+    const privateFile = 'private-input.txt';
+    writeFileSync(join(root, privateFile), ['', 'home', 'synthetic', 'private'].join('/'));
+    git(['add', privateFile]);
+    const privatePath = run();
+    assert.equal(privatePath.status, 1, privatePath.stdout + privatePath.stderr);
+    assert.match(privatePath.stderr, /Private path policy failed in private-input\.txt/);
+    assert.doesNotMatch(privatePath.stderr, /synthetic/);
+    git(['reset', '--', privateFile]);
+    rmSync(join(root, privateFile));
     const shallow=join(root,'shallow');
     git(['clone','--depth=1',pathToFileURL(root).href,shallow]);
     const shallowResult=run('',{},shallow);
