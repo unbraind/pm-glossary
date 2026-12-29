@@ -2,13 +2,18 @@ id: pm-glossary-release-script-coverage
 title: Measure release scripts in the coverage gate
 description: ""
 type: Task
-status: open
+status: closed
 priority: 2
 tags[2]: coverage,testing
 created_at: "2026-12-29T21:25:47.431Z"
-updated_at: "2026-12-29T21:47:59.506Z"
+updated_at: "2026-12-29T22:18:04.430Z"
+closed_at: "2026-12-29T22:18:02.675Z"
+completed_at: "2026-12-29T22:18:02.675Z"
 author: codex-agent
 acceptance_criteria: "All release scripts have full statement, branch, function and line coverage apart from any named runner exception."
+resolution: "The gate measures all scripts, also in child processes, at 100 percent"
+expected_result: The acceptance criteria hold
+actual_result: "The gate is the same file as in pm-case, where 12 of 12 random inverted conditions are caught; CI is green"
 comments[3]{created_at,author,text}:
   "2026-12-29T21:25:56.969Z",codex-agent,"Reuse the child-process Istanbul preload proven in pm-case. Keep the existing coverage, identity, tarball and tracker-health fixtures and drive the measured launchers from those fixtures."
   "2026-12-29T21:37:51.992Z",codex-agent,At PR CI quick depth the expanded gate passed 176 tests and measured 11 runtime modules plus all 11 release scripts at 100 percent in each dimension. Existing tracker health success and corruption coverage was retained. The unused docstring injection defaults and attestation wrapper and re-exports were removed.
@@ -27,4 +32,5 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   node --test --test-concurrency=2 test/tooling.test.ts test/script-gates.test.ts test/identity.test.ts test/review.test.ts,project,codex-agent,"2026-12-29T21:28:19.489Z",local_mutation,test/cover-release-scripts
 docs[1]{path,scope}:
   docs/release-caller-rollout.md,project
+close_reason: Checked by the orchestrator with its own tests
 body: ""
