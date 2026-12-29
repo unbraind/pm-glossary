@@ -1,8 +1,8 @@
 import { testTime } from './support/time.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, cpSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { guardSubmitted } from '../dist/src/schema.js';
@@ -25,18 +25,21 @@ test('privacy email matching stays prompt on adversarial maximal strings',{timeo
 test('pack inventory accepts nested emitted modules and rejects undeclared assets',()=>{
   const root=mkdtempSync(join(tmpdir(),'glossary-pack-'));
   try{
-    for(const dir of ['scripts','src/nested','dist/src/nested','docs'])mkdirSync(join(root,dir),{recursive:true});
-    for(const name of ['pack-gate','inventory','environment'])cpSync(`scripts/${name}.ts`,join(root,`scripts/${name}.ts`));
+    for(const dir of ['src/nested','dist/src/nested','docs'])mkdirSync(join(root,dir),{recursive:true});
     const manifest={name:'synthetic-glossary-fixture',version:'1.0.0',type:'module',files:['dist','docs/real-data.md','extra.txt']};
     writeFileSync(join(root,'package.json'),JSON.stringify(manifest));
     writeFileSync(join(root,'index.ts'),'export {};');writeFileSync(join(root,'src/nested/reader-v2.ts'),'export {};');
     for(const name of ['index','src/nested/reader-v2'])for(const extension of ['.js','.js.map','.d.ts','.d.ts.map'])writeFileSync(join(root,`dist/${name}${extension}`),'');
     writeFileSync(join(root,'docs/real-data.md'),'Public text.');
-    const run=()=>spawnSync(process.execPath,['scripts/pack-gate.ts'],{cwd:root,env:testEnvironment(npmEnvironment(process.env)),encoding:'utf8',timeout:testTime(30000)});
+    const run=()=>spawnSync(process.execPath,[resolve('scripts/pack-gate.ts')],{cwd:root,env:testEnvironment(npmEnvironment(process.env)),encoding:'utf8',timeout:testTime(30000)});
     const green=run();assert.equal(green.status,0,green.stdout+green.stderr);
     writeFileSync(join(root,'dist/src/stale.js'),'');assert.match(run().stderr,/stale or undeclared/);rmSync(join(root,'dist/src/stale.js'));
     writeFileSync(join(root,'extra.txt'),'Synthetic undeclared text.');assert.match(run().stderr,/Package allowlist failed: extra.txt/);
     rmSync(join(root,'extra.txt'));rmSync(join(root,'dist/index.js'));assert.match(run().stderr,/entrypoint is missing/);
+    writeFileSync(join(root, 'package.json'), '{');
+    const invalid = run();
+    assert.equal(invalid.status, 1, invalid.stdout + invalid.stderr);
+    assert.match(invalid.stderr, /Package enumeration failed/);
   }finally{rmSync(root,{recursive:true,force:true});}
 });
 
