@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.12.29 - 2026-12-29
 
 ### Added
 
@@ -12,6 +12,10 @@
 - Adopt the released reusable Daily Release caller ([pm-glossary-release-caller-rollout](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-release-caller-rollout.toon)) (recorded late, declared release v2026.11.05)
 - Use the unbrained commit identity ([pm-glossary-identity-unbrained](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/chores/pm-glossary-identity-unbrained.toon)) (recorded late, declared release v2026.11.20)
 - Explain every option of pm-glossary in its help ([pm-glossary-option-help](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-option-help.toon))
+
+### Dependencies
+
+- Bump pm-changelog ([#129](https://github.com/unbraind/pm-glossary/pull/129))
 
 ## 2026.12.28 - 2026-12-28
 
