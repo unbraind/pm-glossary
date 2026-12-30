@@ -1,0 +1,13 @@
+id: pm-glossary-host-page-counts
+title: Clarify packet counts after host row shaping
+description: "With pm 2026.12.29 a glossary packet containing three rows and --output-limit 1 returned one data.rows entry, while data.returned and top-level returned were both 3 and omitted was 0. The host set has_more and truncated, without a continuation for the row-limit slice. The package cursor worked independently. The README documents this boundary. Investigate how host-shaped results can make their delivered counts clear and keep package cursors intact."
+type: Issue
+status: open
+priority: 2
+tags: []
+created_at: "2026-12-30T01:00:41.351Z"
+updated_at: "2026-12-30T01:02:05.913Z"
+author: codex-agent
+docs[1]{path,scope}:
+  README.md,project
+body: ""

@@ -1,13 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createExtensionTestHarness, decodeToon } from '@unbrained/pm-cli/sdk/testing';
-import extension, { readGlossary, defineSense, resolveTerm, envelope, fitEnvelope } from '../dist/index.js';
+import extension, { checkGlossary, createDirectoryHost, readGlossary, defineSense, resolveTerm, envelope, fitEnvelope } from '../dist/index.js';
 import { runCommand } from '../dist/src/commands.js';
 import type { GlossaryOutput } from '../dist/index.js';
 import type { CommandHandlerContext } from '@unbrained/pm-cli/sdk/authoring';
 import { GlossaryRefusal } from '../dist/src/errors.js';
 import { fitRefusal, glossaryOutputSchema } from '../dist/src/output.js';
-import { createExtensionCommandSdk, fitOutputEnvelope, createPmCliExpectedError } from '@unbrained/pm-cli/sdk';
+import { createExtensionCommandSdk, fitOutputEnvelope, createPmCliExpectedError, PmClient } from '@unbrained/pm-cli/sdk';
 import { fixture, harnessFixture, request } from './helpers.ts';
 
 test('native extension harness executes every command, contracts and scoped renderers',async t=>{
@@ -127,4 +130,40 @@ test('compact refusals preserve fitting native fields and report oversized detai
   }) as typeof fitOutputEnvelope;
   calls=0;
   assert.throws(()=>fitRefusal({fitOutputEnvelope:failsRetention},error),/retention fitter unavailable/);
+});
+
+test('directory SDK updates a glossary whose field is registered only by the extension', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'pm-glossary-extension-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const pmRoot = join(root, '.agents', 'pm');
+  const native = new PmClient({ pmRoot, author: 'fixture' });
+  await native.init('corpus', { defaults: true, agentGuidance: 'skip', mergeFence: false });
+  const dir = join(pmRoot, 'extensions', 'pm-glossary');
+  await mkdir(dir, { recursive: true });
+  await writeFile(join(dir, 'manifest.json'), JSON.stringify({ name: 'pm-glossary', version: '2026.12.29', entry: 'entry.js', capabilities: ['commands', 'schema', 'renderers'] }));
+  await writeFile(join(dir, 'entry.js'), `export { default } from ${JSON.stringify(new URL('../dist/index.js', import.meta.url).href)};\n`);
+  const id = 'corpus-extension';
+  const input = JSON.stringify({ title: 'Reviewed lexicon', domain_key: 'context', scopes: [{ scope_key: 'root', parent: null }] });
+  await native.run('glossary create', { options: { id, op: 'birth', input } });
+  assert.equal((await native.schemaListFields()).fields.some(field => field.key === 'glossary_state'), false);
+
+  const host = createDirectoryHost(pmRoot, 'fixture');
+  const definition = await request(host, id, 'approved');
+  assert.equal((await defineSense(host, definition)).outcome, 'committed');
+  assert.equal((await defineSense(host, definition)).replayed, true);
+  assert.deepEqual((await readGlossary(host, id)).state.senses, [{ ...definition.sense, contrast_sense_ids: [], provenance: [] }]);
+  assert.equal((await native.schemaListFields()).fields.some(field => field.key === 'glossary_state'), false);
+});
+
+test('wrong glossary and binding IDs give concrete recovery commands', async t => {
+  const { host, id, native } = await fixture(t);
+  const remedy = 'Run pm list --all --type Glossary and retry with a glossary ID from this tracker';
+  await assert.rejects(readGlossary(host, 'corpus-unknown'), { code: 'not_found', remedy });
+  await native.create({ id: 'corpus-work', type: 'Task', title: 'Other work' });
+  await assert.rejects(readGlossary(host, 'corpus-work'), { code: 'invalid_record', remedy });
+  await assert.rejects(checkGlossary(host, { id, binding_id: 'missing' }), {
+    code: 'not_found', remedy: 'Run pm get with the glossary ID and --fields glossary_state --json, then choose a binding_id from glossary_state.bindings',
+  });
+  await native.delete(id);
+  await assert.rejects(readGlossary(host, id), { code: 'item_deleted', message: 'Glossary owner was deleted', remedy });
 });
