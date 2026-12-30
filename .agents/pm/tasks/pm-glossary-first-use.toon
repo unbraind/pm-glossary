@@ -2,12 +2,17 @@ id: pm-glossary-first-use
 title: Make the first pm-glossary use reproducible
 description: ""
 type: Task
-status: open
+status: closed
 priority: 2
 tags: []
 created_at: "2026-12-30T00:52:16.277Z"
-updated_at: "2026-12-30T01:09:55.605Z"
+updated_at: "2026-12-30T01:24:51.266Z"
+closed_at: "2026-12-30T01:24:46.031Z"
+completed_at: "2026-12-30T01:24:46.031Z"
 author: codex-agent
+resolution: Directory SDK edits work on glossaries that the CLI created; lookups say what to do; the README starts from an empty project
+expected_result: The acceptance criteria hold
+actual_result: "Own run of all README blocks for users with the packed package: every command works"
 comments[3]{created_at,author,text}:
   "2026-12-30T01:00:43.721Z",codex-agent,"Both published and packed 2026.12.29 installed with npm and Bun in Git and plain projects. The README needed a first source item, explicit JSON input and separate owner/source hashes. The revised walkthrough ran from empty, resolved an alias, produced a two-row packet and verified a binding as current. A custom type and status supplied a current binding in a 1000-item tracker. A closed source gave changed, a deleted source gave missing, and a closed owner remained readable. Both independent writers committed and French and German meanings stayed distinct. The local stdio MCP opened and resolved a glossary."
   "2026-12-30T01:02:07.751Z",codex-agent,"A disposable baseline build failed both regressions, one on the generic lookup remedy and one on invalid_argument_value from the extension-only SDK write. The fixed command and README suites passed 20 of 20. Both linked tests passed. Typecheck, build, lint, docstring and duplication gates passed. The host can slice rows while retaining original producer counts. The README calls that out and pm-glossary-host-page-counts tracks it."
@@ -21,4 +26,5 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
 docs[2]{path,scope}:
   ARCHITECTURE.md,project
   README.md,project
+close_reason: Checked by the orchestrator with its own tests
 body: ""
