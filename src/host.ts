@@ -28,7 +28,16 @@ export function capable(host: Host): void {
 /** Bind a directory tracker through the public SDK; no runtime git dependency. */
 export function createDirectoryHost(pmRoot: string, author: string): Host {
   const client = new PmClient({ pmRoot, author, noExtensions: false });
-  const port = persistedSchemaPort(client);
+  const persisted = persistedSchemaPort(client);
+  const port: Host['client'] = {
+    ...persisted,
+    /** Use the project's native option only for a persisted field. */
+    update: async (id, options) => {
+      const { fields } = await client.schemaListFields();
+      const writer = fields.some(field => field.key === 'glossary_state') ? persisted : client;
+      return writer.update(id, options);
+    },
+  };
   return { client: port, capabilities: { native_item_cas: true, create_if_absent: true, provider: 'directory' }, fitOutputEnvelope,
     /** Normalize owner identities using the backend SDK prefix policy. */
     normalizeId: async id => normalizeItemId(id, (await readSettings(pmRoot)).id_prefix),

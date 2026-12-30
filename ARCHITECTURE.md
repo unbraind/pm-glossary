@@ -20,7 +20,7 @@ Limits are 128 senses, 256 aliases, 128 bindings, 256 replay receipts, 64 KiB cu
 
 Each binding chooses an existing sense and records one distinct `(item_id,item_hash,field_pointer,start_byte,end_byte)` location and the raw span SHA-256. Before each guarded owner write, only the authorized source field and its hash are requested from the same native item read. The owner CAS serializes concurrent owner changes. A retry requires an unclaimed site, the same target sense content and a new successful read of the pinned source revision. The binding records a point-in-time source observation. A source edit after that observation leaves the recorded evidence historical and becomes visible on the next check. Replays return the committed decision without rereading the source.
 
-`check` reports duplicate alias tuples and broken contrasts and can explicitly revalidate one binding. Source reads distinguish changed revisions, missing and inaccessible items, and byte evidence mismatches without echoing source text or private host diagnostics. General sense provenance names `{item_id,item_hash,field_pointer,citation_id?}` and its freshness remains unknown. Invalid scopes and corrupt owner records refuse with remedies.
+`check` reports duplicate alias tuples and broken contrasts and can explicitly revalidate one binding. Source reads distinguish changed revisions, missing and inaccessible items, and byte evidence mismatches without echoing source text or private host diagnostics. A sense can also carry `entity_ref`. Creation accepts `related` item IDs to link consuming work. General sense provenance names `{item_id,item_hash,field_pointer,citation_id?}` and its freshness remains unknown. Invalid scopes and corrupt owner records refuse with remedies.
 
 The SDK host supplies a PmClient-shaped port, authorization and provider conformance evidence. Kernels use no tracker root, filesystem, Git, shell, network or model. The directory adapter uses the public root-oriented PmClient. The identical public request API accepts injected lifecycle ports, but an arbitrary provider is not certified by method presence. Missing native CAS/create-if-absent guarantees refuse `backend_unsupported` before storage access. Additional provider certification remains blocked on upstream issues 1399, 1587 and 1588 and owner-supplied conformance evidence. No hosted backend or database is contacted by this package.
 
@@ -35,3 +35,56 @@ The host validates output controls before invoking command handlers. `glossary r
 Directory and command policy reads use public SDK `readSettingsSection` with one shared glossary validator. The SDK owns settings document parsing, section lookup and typed refusal receipts. The package retains the allowed-key policy, positive safe integer budget normalization (including historical integer strings), default budget and mandatory witness/hard-ceiling rules because those express glossary semantics. Core `readSettings` remains only for native identity-prefix normalization; it never recovers extension policy. Reading policy does not migrate settings or alter custom schemas, sibling sections or workspace history.
 
 Budget refusal hints are remeasured with the proposed retry budget, because changing the receipt's budget digits can increase serialized size. Up to four bounded passes verify an actually usable retry. A minimum above the hard ceiling is reported as unavailable with a narrowing remedy, rather than suggesting a budget the package can never honor.
+
+## SDK examples and provider boundaries
+
+The SDK uses the same strict schemas and domain kernel as CLI dispatch:
+
+```ts
+import {
+  createDirectoryHost, createGlossary, defineSense, addAlias,
+  resolveTerm, checkGlossary, glossaryPacket, readGlossary,
+  resolveTermInState, glossaryStateSchema, envelope, fitEnvelope,
+} from 'pm-glossary';
+import { resolve } from 'node:path';
+
+// The tracker's pm directory: the same path `pm --pm-path` takes (usually `.agents/pm`).
+const pmRoot = resolve('.agents/pm');
+const host = createDirectoryHost(pmRoot, 'my-agent');
+const current = await readGlossary(host, 'terminology-lexicon');
+const result = await resolveTerm(host, {
+  id: current.id, term: 'release', scope_key: 'delivery', language: 'en',
+});
+const output = fitEnvelope(host, envelope(result, 'delivery'), 1600);
+const same = resolveTermInState(glossaryStateSchema.parse(current.state), {
+  term: 'release', scope_key: 'delivery', language: 'en',
+});
+```
+
+| Export | Contract |
+| --- | --- |
+| `createGlossary(host, input)` | `{id,op,title,domain_key,scopes,related?}` → committed or replayed receipt |
+| `defineSense(host, input)` | `{id,op,revision,sense}` → revision-checked receipt |
+| `addAlias(host, input)` | `{id,op,revision,alias}` → direct-alias receipt |
+| `bindUseSite(host, input)` | `{id,op,revision,binding}` → native binding receipt |
+| `resolveTerm(host, input)` | `{id,term,scope_key,language?}` → resolved, ambiguous or unknown |
+| `checkGlossary(host, input)` | `{id,scope_key?,binding_id?}` → read-only findings and optional binding evidence |
+| `glossaryPacket(host, input)` | `{id,scope_key,language?,limit?,cursor?}` → complete witness rows and continuation |
+| `readGlossary(host, id)` | Selected native owner ID, hash and validated state |
+| `resolveTermInState(state, query)` | Pure exact scoped resolver; no tracker access |
+| `envelope(data, scope)`, `fitEnvelope(host, output, budget?)` | Shared typed output with SDK whole-envelope fitting |
+| `GlossaryRefusal`, `exitCode(code)` | Typed SDK refusal and CLI exit mapping |
+
+All input, state, provenance, replay and output schemas are named exports ending in `Schema`. Public input/state/host/result types are exported with docstrings. Embedded consumers can supply a `Host` with an authorized PmClient-shaped lifecycle port, native CAS/create-if-absent capability evidence, and the host's `fitOutputEnvelope`. Optional settings and observation callbacks are nonauthoritative. Capability flags assert provider conformance; merely implementing methods does not certify a provider. The directory adapter is tested; other providers remain uncertified until their upstream ports and conformance receipts exist (#1399, #1587, #1588).
+
+Mutation receipts contain the original committed semantic result and digest, operation identity, replay status, attempts and the current observed owner revision. Replaying an old success never asserts its meaning is still current. Retry only commutative additions after a CAS race, at most three attempts. Explicit stale edits refuse. Creation uses native create-if-absent; an existing unrelated owner is never adopted. An interrupted caller must retry the original operation key and request to discover a committed outcome. `outcome_unknown` is never permission to invent a new key.
+
+Without git, every runtime glossary command and SDK kernel works in plain trackers. Package development, identity auditing and release automation use Git; those are tooling paths. There is no runtime subprocess, Git dependency, side database, file journal, model call, network request or private-source crawling in the domain implementation. Source data is never copied automatically. Host authorization, consent and retained history policy remain host-owned. Attribution is not authentication.
+
+## Settings and verification
+
+The optional extension-owned `glossary` settings section accepts `{ "output_budget": 1600 }`. Both directory and command adapters use SDK `readSettingsSection` with the same package validator. An absent section or empty object uses the default; historical positive integer strings remain accepted and normalize to numbers. Unknown keys and invalid budgets refuse with `settings_section_invalid`; malformed settings documents refuse with `settings_section_document_malformed`. Explicit budget flags take precedence over valid policy. Reads never write settings or migrate records, and retain sibling extension sections and custom native schemas. Directory SDK consumers use public schema services on explicit create; existing incompatible fields or types refuse instead of being replaced.
+
+Real-data evidence ([full receipt](docs/real-data.md)): a non-git scratch copy of the public pm-vcs tracker contained **173 items**. The reviewed corpus covered **38 terms / 48 senses**, with **46/46** correct declared-scope probes and **10/10** ambiguity/unknown abstentions. Four bounded packets totaled **40,217 bytes / 10,056 estimated tokens** versus **132,732 bytes / 33,183 tokens** for the same selected public source passages: **69.70% fewer bytes**. Raw copied item text was **1,530,456 bytes / 382,614 tokens**. Wall time was **18.880 s**. One ambiguity was resolved by narrowing scope. The historical corpus run predates binding support and recorded **0 bindings**. These numbers measure this explicit corpus, not universal semantic correctness or a model benchmark.
+
+Run `npm run release:check` and `bun run release:check` before review. The gate inventories every emitted production file and independently counts statements, branches, functions and lines at exactly 100%, without ignores or rounded passes. Tests include 500 seeded operation sequences, each public interleaving boundary, crash/replay convergence and two real OS writers. Release automation derives CHANGELOG.md and notes from native tracker context, validates the exact packed bytes and uses OIDC provenance.

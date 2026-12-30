@@ -34,14 +34,17 @@ async function boundary(host: Host, step: string): Promise<void> {
 /** Read only the selected owner and certify a consistent native item/hash pair. */
 export async function readGlossary(host: Host, id: string): Promise<Snapshot> {
   capable(host);
+  const remedy = 'Run pm list --all --type Glossary and retry with a glossary ID from this tracker';
   try {
     const got = await host.client.get(id, { outputInclude: 'full', outputBudget: 'unbounded', outputLimit: 'unbounded' });
     insist('item' in got && 'item_hash' in got && typeof got.item_hash === 'string', 'incomplete_read', 'Host did not return the full selected owner', 'Obtain a complete authorized owner read');
-    insist(got.item.type === 'Glossary', 'invalid_record', 'Selected owner is not a Glossary');
+    insist(got.item.type === 'Glossary', 'invalid_record', 'This command needs a Glossary item', remedy);
     return { id: got.item.id, revision: got.item_hash, state: readState(got.item.glossary_state) };
   } catch (error) {
-    if (refusal(error).code === 'item_not_found') throw new GlossaryRefusal('not_found', 'Glossary owner was not found', 'Select an existing authorized glossary owner');
-    throw refusal(error);
+    const failure = refusal(error);
+    if (failure.code === 'item_not_found') throw new GlossaryRefusal('not_found', 'Glossary owner was not found', remedy);
+    if (failure.code === 'item_deleted') throw new GlossaryRefusal('item_deleted', 'Glossary owner was deleted', remedy, {}, failure.nativeExit);
+    throw failure;
   }
 }
 /** Build or replay a receipt without reinterpreting historical success as current truth. */
@@ -184,7 +187,7 @@ export async function checkGlossary(host: Host, raw: CheckGlossaryInput) {
   let binding_evidence = null;
   if (input.binding_id !== undefined) {
     const binding = owner.state.bindings.find(value => value.binding_id === input.binding_id);
-    insist(binding, 'not_found', 'Requested binding was not found', 'Select an existing binding on the glossary owner');
+    insist(binding, 'not_found', 'Requested binding was not found', 'Run pm get with the glossary ID and --fields glossary_state --json, then choose a binding_id from glossary_state.bindings');
     binding_evidence = { binding, ...await inspectBindingSource(host, binding.source) };
   }
   return { owner_id: owner.id, revision: owner.revision, findings, freshness: 'unknown' as const, bindings: owner.state.bindings.length, binding_evidence };
