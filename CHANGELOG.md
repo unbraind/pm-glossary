@@ -2,10 +2,19 @@
 
 ## Unreleased
 
+### Fixed
+
+- The coverage gate breaks the daily release on Node 22.19 ([pm-glossary-coverage-gate-node-22](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/issues/pm-glossary-coverage-gate-node-22.toon))
+
 ### Other
 
 - Make the first pm-glossary use reproducible ([pm-glossary-first-use](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-first-use.toon))
 - Measure release scripts in the coverage gate ([pm-glossary-release-script-coverage](https://github.com/unbraind/pm-glossary/blob/main/.agents/pm/tasks/pm-glossary-release-script-coverage.toon))
+
+### Dependencies
+
+- Bump minimatch from 11.0.12 to 11.0.31 ([#134](https://github.com/unbraind/pm-glossary/pull/134))
+- Bump the pm-toolchain group with 2 updates ([#133](https://github.com/unbraind/pm-glossary/pull/133))
 
 ## 2026.12.29 - 2026-12-29
 
