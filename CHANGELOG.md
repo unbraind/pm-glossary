@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.31 - 2026-12-31
+
+### Dependencies
+
+- Bump tar and @unbrained/pm-cli ([#139](https://github.com/unbraind/pm-glossary/pull/139))
+- Bump pm-changelog ([#138](https://github.com/unbraind/pm-glossary/pull/138))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#137](https://github.com/unbraind/pm-glossary/pull/137))
+
 ## 2026.12.30 - 2026-12-30
 
 ### Fixed
