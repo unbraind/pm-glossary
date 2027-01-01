@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027.1.1 - 2027-01-01
+
+### Dependencies
+
+- Bump jscpd ([#142](https://github.com/unbraind/pm-glossary/pull/142))
+- Bump the pm-toolchain group with 2 updates ([#141](https://github.com/unbraind/pm-glossary/pull/141))
+
 ## 2026.12.31 - 2026-12-31
 
 ### Dependencies
