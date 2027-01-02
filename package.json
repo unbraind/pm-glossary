@@ -1,6 +1,6 @@
 {
   "name": "pm-glossary",
-  "version": "2027.1.1",
+  "version": "2027.1.2",
   "description": "Scoped explicit domain meanings for agent context",
   "repository": {
     "type": "git",
